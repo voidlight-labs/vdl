@@ -20,6 +20,23 @@ pub(crate) fn valid_entity_id_for_filename(id: &str) -> bool {
         })
 }
 
+/// Turn a field name ("opening_axioms", "Body includes") into a display
+/// label ("Opening Axioms", "Body Includes") without hardcoding any
+/// domain vocabulary.
+pub(crate) fn humanize_field_label(name: &str) -> String {
+    name.split(|c: char| c == '_' || c == ' ')
+        .filter(|word| !word.is_empty())
+        .map(|word| {
+            let mut chars = word.chars();
+            match chars.next() {
+                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                None => String::new(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 fn is_windows_device_name(name: &str) -> bool {
     let name = name.trim_end_matches([' ', '.']).to_ascii_uppercase();
     matches!(name.as_str(), "CON" | "PRN" | "AUX" | "NUL")
@@ -69,13 +86,16 @@ pub(crate) fn render_entity(
     for field in &entity_type.fields {
         match entity.value(&field.name) {
             Some(Value::Text(value)) if !field.heading => {
-                out.push_str(&format!("**{}:** {}\n\n", field.name, value));
+                out.push_str(&format!("**{}:** {}\n\n", humanize_field_label(&field.name), value));
             }
             Some(Value::Body(value)) => bodies.push((field, value, false)),
             Some(Value::BracedBody(value)) => bodies.push((field, value, true)),
-            Some(Value::Refs(ids)) => out.push_str(&format!(
+            // Composed (non-inline) ref fields render as their own "##"
+            // section below; emitting the bold inline line here would
+            // duplicate the child list on the page.
+            Some(Value::Refs(ids)) if field.inline => out.push_str(&format!(
                 "**{}:** {}\n\n",
-                field.name,
+                humanize_field_label(&field.name),
                 ids.iter()
                     .map(|target| link(target, links))
                     .collect::<Vec<_>>()
@@ -83,7 +103,7 @@ pub(crate) fn render_entity(
             )),
             Some(Value::Inline(items)) => out.push_str(&format!(
                 "**{}:** {}\n\n",
-                field.name,
+                humanize_field_label(&field.name),
                 render_inline(items, links)
             )),
             _ => {}
@@ -99,7 +119,7 @@ pub(crate) fn render_entity(
         if children.is_empty() {
             continue;
         }
-        out.push_str(&format!("## {}\n\n", label));
+        out.push_str(&format!("## {}\n\n", humanize_field_label(label)));
         for (index, child) in children.iter().enumerate() {
             out.push_str(&format!("{}. {}\n", index + 1, link(child, links)));
         }

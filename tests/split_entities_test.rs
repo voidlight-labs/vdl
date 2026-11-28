@@ -88,17 +88,17 @@ fn split_e2e_covers_pages_links_order_unicode_and_flat_parity() {
     }
     let list_path = pages.iter().find(|path| path.ends_with("demo.list-root.md")).unwrap();
     let list = fs::read_to_string(list_path).unwrap();
-    let contents = list.split("## includes").nth(1).unwrap();
+    let contents = list.split("## Includes").nth(1).unwrap();
     assert!(contents.find("1. [First]").unwrap() < contents.find("2. [Second]").unwrap());
-    assert!(list.contains("## featured\n\n1. [Second]"));
+    assert!(list.contains("## Featured\n\n1. [Second]"));
     assert!(list.contains("version: \"3\""));
     let body_path = pages.iter().find(|path| path.ends_with("demo.include-root.md")).unwrap();
     let body = fs::read_to_string(body_path).unwrap();
-    let body_index = body.split("## Body includes").nth(1).unwrap();
+    let body_index = body.split("## Body Includes").nth(1).unwrap();
     assert!(body_index.find("1. [First]").unwrap() < body_index.find("2. [Second]").unwrap());
     let verse_path = pages.iter().find(|path| path.ends_with("quran.30.30.md")).unwrap();
     let verse = fs::read_to_string(verse_path).unwrap();
-    assert!(verse.contains("فِطْرَتَ اللَّهِ") && verse.contains("original_text") && verse.contains("translation") && verse.contains("locator"));
+    assert!(verse.contains("فِطْرَتَ اللَّهِ") && verse.contains("Original Text") && verse.contains("Translation") && verse.contains("Locator"));
     let first_path = pages.iter().find(|path| path.ends_with("demo.first.md")).unwrap();
     let first = fs::read_to_string(first_path).unwrap();
     assert!(first.contains("[Second]") && first.contains("between") && first.contains("[quran.30.30]"));
