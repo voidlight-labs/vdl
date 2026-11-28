@@ -244,7 +244,7 @@ output = "alignment.md"
     let before = fs::read_to_string(&output).unwrap();
     assert!(before.contains("\"based_on\":\n  - \"soul.axiom-zero\"\n"));
     assert!(before.ends_with(
-        "## Local Sleep and Death\n\n## External Sleep and Death\n\n## Quoted ID\n"
+        "## Local Sleep and Death\n\n---\n\n## External Sleep and Death\n\n---\n\n## Quoted ID\n"
     ));
 
     fs::rename(root.join("one/part.vdl"), root.join("two/local.vdl")).unwrap();
@@ -325,7 +325,7 @@ output = "alignment.md"
     let markdown = fs::read_to_string(root.join("dist/alignment.md")).unwrap();
     assert!(markdown.contains("\"based_on\":\n  - \"soul.axiom-zero\"\n"));
     assert!(markdown.ends_with(
-        "## Foundation\n\nFirst section.\n\n## Sleep and Death\n\n\
+        "## Foundation\n\nFirst section.\n\n---\n\n## Sleep and Death\n\n\
          Prosa lengkap bagian ini.\nBaris, paragraf, dan heading ditulis di sini.\n\n\
          ~~~js\nfunction example() {\n    return { title: \"Rūḥ\" };\n}\n~~~\n"
     ));

@@ -90,7 +90,9 @@ pub(crate) fn render_entity(
         }
     }
     for (field, body, braced) in bodies {
-        out.push_str(&render_body(doc, entity, field, body, braced, links));
+        out.push_str(&crate::codegen::compose::strip_edge_rules(&render_body(
+            doc, entity, field, body, braced, links,
+        )));
         out.push_str("\n\n");
     }
     for (label, children) in contents {
@@ -147,9 +149,12 @@ fn render_body(
 fn render_inline(items: &[InlineItem], links: &LinkTargets) -> String {
     items
         .iter()
-        .map(|item| match item {
-            InlineItem::Ref(id) => link(id, links),
-            InlineItem::Prose(text) => text.clone(),
+        .filter_map(|item| match item {
+            InlineItem::Ref(id) => Some(link(id, links)),
+            InlineItem::Prose(text) => {
+                let stripped = crate::codegen::compose::strip_edge_rules(text);
+                (!stripped.is_empty()).then_some(stripped)
+            }
         })
         .collect::<Vec<_>>()
         .join("\n\n")

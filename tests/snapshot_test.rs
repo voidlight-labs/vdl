@@ -19,5 +19,5 @@ Page "child" { name "Introduction" }
     let doc = parser::parse_document(&tokens, source, path).unwrap();
     validate_schema(&doc).unwrap();
     assert_eq!(compose(&doc, "root").unwrap(),
-        "---\nid: \"root\"\ntype: \"Page\"\n\"name\": \"Guide\"\n---\n\n# Guide\n\n## Introduction\n");
+        "---\nid: \"root\"\ntype: \"Page\"\n\"name\": \"Guide\"\n---\n\n# Guide\n\n---\n\n## Introduction\n");
 }
