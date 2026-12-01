@@ -95,6 +95,9 @@ pub fn run() -> Result<()> {
             cmd_graph(&path, format, root.as_deref(), out.as_deref())
         }
         commands::Commands::Search { query, path } => cmd_search(&query, &path),
+        commands::Commands::Export { path, root, out } => {
+            cmd_export(&path, root.as_deref(), out.as_deref())
+        }
         commands::Commands::Stats { path, json } => cmd_stats(&path, json),
         commands::Commands::Rename { old, new, path, write } => {
             cmd_rename(&old, &new, &path, write)
@@ -302,6 +305,30 @@ fn cmd_search(query: &str, path: &str) -> Result<()> {
     if !matched {
         println!("No entities matching '{}'.", query);
     }
+    Ok(())
+}
+
+/// Export a schema project as structured JSON.
+///
+/// The input is loaded exactly like `validate`; `--root` narrows the output
+/// to one entity and everything its composition renders. `--out` reuses the
+/// guarded write shared with `compose` and `graph`.
+fn cmd_export(path: &str, root: Option<&str>, out: Option<&Path>) -> Result<()> {
+    let project = wrap(project::load_schema_project(Path::new(path)))?;
+    let data = match root {
+        Some(root) => wrap(crate::export::build_export_rooted(&project.doc, root))?,
+        None => crate::export::build_export(&project.doc),
+    };
+    let output = crate::export::json::to_json(&data);
+
+    match out {
+        Some(out_path) => {
+            write_protected(&project, out_path, &output)?;
+            println!("✓ Export written to {}", out_path.display());
+        }
+        None => print!("{}", output),
+    }
+
     Ok(())
 }
 

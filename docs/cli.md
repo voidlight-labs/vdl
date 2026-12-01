@@ -1,8 +1,8 @@
 # CLI Usage
 
-`validate`, `compose`, `graph`, `search`, and `stats` accept a single `.vdl`
-file or a directory scanned recursively. `compile` accepts a project
-directory with `vdl.toml`.
+`validate`, `compose`, `graph`, `search`, `export`, and `stats` accept a
+single `.vdl` file or a directory scanned recursively. `compile` accepts a
+project directory with `vdl.toml`.
 
 ## `vdl validate <file_or_dir>`
 
@@ -78,6 +78,39 @@ like `compose --out`); without it the output goes to stdout.
 vdl graph tests/fixtures/schema/runbooks.vdl --format dot
 vdl graph path/to/project/ --root core-guide
 vdl graph path/to/project/ --format index --out search.json
+```
+
+## `vdl export <file_or_dir> [--root <entity_id>] [--out <file>]`
+
+Export the project as structured JSON for consumers that must not need this
+compiler or Markdown rendering. The input is loaded exactly like `validate`.
+The output is deterministic: entities and types follow declaration order and
+no timestamp or machine path is emitted, so equal inputs produce equal bytes.
+
+- `generator`: `{ "name": "vdl", "version": ... }`, identical to the graph
+  output's generator block.
+- `schema`: the declared types with each field's name, kind (`text`, `body`,
+  or `ref` with its `ref_targets`), and flags (`heading`, `compose`,
+  `inline`, `cite`, `optional`), plus `compose_targets` and `allowed_values`
+  when declared, so downstream can map values without hardcoding names.
+- `entities`: one entry per entity in declaration order: `id`, `type`,
+  optional `package` and `imports` (spelled as written), and `fields` as an
+  object of supplied values in authored order. Every value is tagged with its
+  kind: `text`, `body` (raw Markdown; braced compose bodies also carry the
+  resolved `includes` of their active directives), `refs` (ordered target
+  IDs), or `inline` (an ordered list of `ref` and `prose` items).
+
+`--root <entity_id>` narrows the export to one entity and everything its
+composition renders: the recursive closure through `compose` fields and
+braced-body include directives. Ordinary references keep their targets as
+IDs without pulling those targets in. This differs from `graph --root`,
+which takes a one-hop neighborhood in both directions. Unknown roots are
+reported like `graph --root`. `--out` reuses the guarded write shared with
+`compose` and `graph`; without it the output goes to stdout.
+
+```bash
+vdl export tests/fixtures/schema/runbooks.vdl
+vdl export path/to/project/ --root core-guide --out core-guide.json
 ```
 
 ## `vdl search <query> <file_or_dir>`
