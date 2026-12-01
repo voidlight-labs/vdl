@@ -4,12 +4,13 @@
 VDL sources → Lexer → Schema parser → Project merge / import resolution
            → Schema validation → Markdown composition → guarded build output
                               → Graph & search outputs (graph, search)
+                              → Structured JSON export (export)
 ```
 
 Schema projects load nested sources, resolve file-local imports, validate a
 project-wide model, and render the Markdown targets declared in `vdl.toml`.
-`validate`, `compose`, `graph`, and `search` also accept a standalone schema
-document or a project without a manifest.
+`validate`, `compose`, `graph`, `search`, and `export` also accept a
+standalone schema document or a project without a manifest.
 
 ## Stage 1: Lexer (`src/lexer/`)
 
@@ -50,6 +51,19 @@ and can narrow output to a one-hop neighborhood with `--root`; the `search`
 command queries the index directly. `--out` reuses the guarded write used by
 `compose`.
 
+## Stage 6: Structured export (`src/export/`)
+
+`export::build_export` maps the validated document onto a serializable data
+shape: the declared types with field kinds and renderer-affecting flags, and
+every entity with its supplied values tagged by kind (`text`, `body` with
+active include targets, `refs`, `inline` lists preserving authored item
+order). Nothing hardcodes a type or field name, output follows declaration
+order, and no timestamp or machine path is emitted, so equal inputs produce
+equal bytes. `export::build_export_rooted` narrows the same shape to one
+entity and the recursive closure its composition renders (compose fields and
+braced-body include directives). `export::json` serializes it as pretty
+JSON; the CLI `export` command reuses the guarded `--out` write.
+
 ## Project Structure
 
 ```text
@@ -64,13 +78,15 @@ src/
 ├── validator/         # schema validation rules and errors
 ├── codegen/compose.rs # schema model to Markdown
 ├── graph/             # graph build, JSON/DOT/search-index renderers
+├── export/            # structured JSON export model and serializer
 ├── fsutil.rs          # file identity and path safety
-└── cli/               # validate, compile, compose, graph, search
+└── cli/               # validate, compile, compose, graph, search, export
 tests/
 ├── fixtures/schema/   # self-contained schema examples
 ├── fixtures/project/  # multi-file project with manifest
 ├── fixtures/invalid_cycle.vdl
 ├── cli_test.rs
+├── export_test.rs     # export end-to-end over multi-file projects
 ├── graph_test.rs      # graph/search end-to-end over multi-file projects
 ├── project_test.rs
 ├── schema_test.rs

@@ -1,7 +1,7 @@
 # Agent Documentation: VDL Compiler
 
 > **For agents working on this codebase.**
-> Last updated: 2026-11-20
+> Last updated: 2026-12-01
 
 ## Quick Commands
 
@@ -29,7 +29,8 @@ learns the model from the source (no type/field names in Rust — the guard
 test is `tests/schema_test.rs::renaming_types_needs_no_rust_change`).
 
 **Pipeline:** Lexer → Parser → Validator (schema rules V1–V17) → Code
-Generator (`compose.rs`) → Graph & search (`graph/`). The legacy fixed-type
+Generator (`compose.rs`) → Graph & search (`graph/`) → Structured JSON
+export (`export/`). The legacy fixed-type
 pipeline (graph builder, JSON/DOT/search/legacy-Markdown codegen,
 `graph`/`diff`/`search` commands) was removed on 2026-11-16; `graph` and
 `search` were re-implemented over the schema model on 2026-11-20 and `diff`
@@ -44,6 +45,7 @@ src/
 ├── validator/      # 17 schema rules → VdlResult<()>
 ├── codegen/        # compose.rs: schema model → composed Markdown
 ├── graph/          # Graph build over the schema model; JSON/DOT/search-index renderers
+├── export/         # Structured JSON export: build over SchemaDoc + serde serializer
 ├── stats.rs        # Field-population and reference-health report
 ├── rename.rs       # Entity ID rewrite across sources (span-based, validated)
 ├── fsutil.rs       # File identity: canonical anchors, device/inode, Windows file ID
@@ -108,13 +110,16 @@ Read this before changing the parser, validator, or renderer.
   unit test named `v<N>_*`, and add the row to `docs/validation.md`.
 
 ### CLI (`src/cli/`)
-- Commands: `validate`, `compile`, `compose`, `graph`, `search`, `stats`,
-  `rename`.
-- `validate`, `compose`, `graph`, and `search` accept a project directory
-  without a manifest.
+- Commands: `validate`, `compile`, `compose`, `graph`, `search`, `export`,
+  `stats`, `rename`.
+- `validate`, `compose`, `graph`, `search`, and `export` accept a project
+  directory without a manifest.
 - `graph` emits `--format json|dot|index` with an optional `--root` one-hop
   filter; `search` runs a case-insensitive substring query over entity content.
   Both reuse the guarded `--out` write from `compose`.
+- `export` emits structured JSON of the schema and all entity values; `--root`
+  narrows to the recursive composition closure (unlike `graph --root`'s
+  one-hop), and `--out` reuses the same guarded write.
 - `compile` requires `vdl.toml` (reports a manifest example when missing).
   Legacy documents are rejected with a clear message — the legacy pipeline
   was removed 2026-11-16.
@@ -149,6 +154,8 @@ changing discovery, manifests, or output writing.
 - `project_test.rs` — multi-file loading, manifest targets, build guards
 - `graph_test.rs` — graph/index/search over multi-file projects, one-hop
   filtering, determinism, and `--out` guards
+- `export_test.rs` — export over multi-file projects: graph-count parity,
+  determinism across loads, and the rooted composition-closure subset
 
 Diagnostic assertions use the whitespace-normalized `stderr()` helpers in
 each test file, so they are terminal-width tolerant (miette wraps stderr at

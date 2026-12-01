@@ -16,6 +16,21 @@ script.
 
 ## Done
 
+### Structured JSON export (`vdl export`)
+
+**Status:** done
+**Recorded:** 2026-12-01
+**Date:** 2026-12-01
+
+`vdl export <file_or_dir> [--root <id>] [--out <file>]` emits the whole
+project as structured JSON: declared schema (types, field kinds, flags) plus
+every entity with tagged field values (text, body with active includes,
+refs, inline ref/prose lists). Deterministic bytes; no timestamp, no machine
+paths. `--root` narrows to one entity and the recursive closure its
+composition renders, complementing `graph --root`'s one-hop neighborhood.
+Motivated by downstream consumers (voidlight-gate) reading VDL data without
+this compiler.
+
 ### TOC build targets
 
 **Status:** done
