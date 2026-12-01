@@ -524,3 +524,83 @@ fn test_compose_rejects_hard_link_alias_of_input() {
     assert!(!output.status.success(), "expected a nonzero exit status");
     assert_eq!(fs::read(&input).expect("input still readable"), before);
 }
+
+// ---------------------------------------------------------------------------
+// export
+// ---------------------------------------------------------------------------
+
+#[test]
+fn export_prints_schema_and_entities_as_json() {
+    let output = run_vdl(["export", "tests/fixtures/project"]);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    assert!(stdout.contains(r#""generator": {"#), "stdout: {}", stdout);
+    assert!(stdout.contains(r#""schema": {"#), "stdout: {}", stdout);
+    assert!(stdout.contains(r#""ref_targets": ["#), "stdout: {}", stdout);
+    // Entities, values, and kinds all appear.
+    assert!(stdout.contains(r#""id": "deploy""#), "stdout: {}", stdout);
+    assert!(stdout.contains(r#""kind": "refs""#), "stdout: {}", stdout);
+    assert!(stdout.contains(r#""kind": "body""#), "stdout: {}", stdout);
+}
+
+#[test]
+fn export_root_narrows_to_the_composition_closure() {
+    let full = run_vdl(["export", "tests/fixtures/project"]);
+    let rooted = run_vdl(["export", "tests/fixtures/project", "--root", "deploy"]);
+    assert!(full.status.success());
+    assert!(rooted.status.success(), "stderr: {}", stderr(&rooted));
+
+    let full_stdout = String::from_utf8_lossy(&full.stdout);
+    let rooted_stdout = String::from_utf8_lossy(&rooted.stdout);
+    let count = |text: &str| text.matches(r#""id": ""#).count();
+    assert_eq!(count(&full_stdout), 5, "full export: {}", full_stdout);
+    assert_eq!(count(&rooted_stdout), 3, "rooted export: {}", rooted_stdout);
+    assert!(rooted_stdout.contains(r#""id": "deploy""#));
+    assert!(!rooted_stdout.contains(r#""id": "recovery""#));
+}
+
+#[test]
+fn export_out_writes_a_file() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let out_path = dir.path().join("export.json");
+    let output = run_vdl([
+        "export",
+        "tests/fixtures/schema/runbooks.vdl",
+        "--out",
+        out_path.to_str().unwrap(),
+    ]);
+
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let written = fs::read_to_string(&out_path).expect("export file written");
+    assert!(written.starts_with("{\n  \"generator\": {"), "{}", written);
+    assert!(written.contains(r#""id": "core-guide""#), "{}", written);
+    assert!(
+        String::from_utf8_lossy(&output.stdout).contains("Export written to"),
+        "stdout: {}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+}
+
+#[test]
+fn export_out_refuses_to_overwrite_the_source() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let input = copy_fixture_to(dir.path());
+    let before = fs::read(&input).expect("input readable");
+
+    let output = run_vdl([
+        "export",
+        input.to_str().unwrap(),
+        "--out",
+        input.to_str().unwrap(),
+    ]);
+
+    let stderr = stderr(&output);
+    assert!(!output.status.success(), "expected a nonzero exit status");
+    assert!(
+        stderr.contains("refusing to write output over the input"),
+        "stderr: {}",
+        stderr
+    );
+    assert_eq!(fs::read(&input).expect("input still readable"), before);
+}

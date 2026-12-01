@@ -91,6 +91,24 @@ pub enum Commands {
         path: String,
     },
 
+    /// Export a schema project as structured JSON for downstream consumers.
+    ///
+    /// The input may be one `.vdl` file or a directory of project sources,
+    /// loaded exactly like `validate`. The output carries the declared schema
+    /// (types, field kinds, and flags) and every entity with its supplied
+    /// field values, in declaration order, so downstream consumers need
+    /// neither Markdown rendering nor this compiler.
+    Export {
+        /// Path to one .vdl schema document or a project directory.
+        path: String,
+        /// Export only one entity and everything its composition renders.
+        #[arg(long)]
+        root: Option<String>,
+        /// Output file path. Prints to stdout when omitted.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
+
     /// Report field population and reference health.
     ///
     /// For every declared type: how many entities exist and how many supply
