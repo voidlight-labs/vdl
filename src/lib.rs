@@ -30,6 +30,7 @@
 
 pub mod codegen;
 pub mod error;
+pub mod export;
 pub mod graph;
 pub mod lexer;
 pub mod model;
