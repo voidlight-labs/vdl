@@ -361,7 +361,7 @@ schema "s" {
 }
 entity "A" "a" { field "note" "x" }
 "#;
-        let export = super::super::build_export(&doc(&source));
+        let export = super::super::build_export(&doc(source));
         let json = to_json(&export);
         assert!(!json.contains("compose_targets"), "{json}");
         assert!(!json.contains("allowed_values"), "{json}");
@@ -389,7 +389,7 @@ entity "Page" "p" {
     ]
 }
 "#;
-        let export = super::super::build_export(&doc(&source));
+        let export = super::super::build_export(&doc(source));
         let json = to_json(&export);
         let blocks = json.find(r#""blocks""#).expect("blocks value present");
         let ref_item = blocks + json[blocks..].find(r#""kind": "ref""#).expect("ref item");
@@ -421,7 +421,7 @@ schema "s" {
 }
 entity "A" "revelation.intro" { field "note" "x" }
 "#;
-        let export = super::super::build_export(&doc(&source));
+        let export = super::super::build_export(&doc(source));
         let json = to_json(&export);
         let expected = r#""id": "revelation.intro",
       "type": "A",
