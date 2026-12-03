@@ -111,7 +111,7 @@ pub fn compose_with_options(
     let mut output = frontmatter;
     if !blocks.is_empty() {
         output.push('\n');
-        output.push_str(&blocks.join("\n\n"));
+        output.push_str(&normalize_section_rules(&blocks.join("\n\n")));
         output.push('\n');
     }
     Ok(output)
@@ -253,7 +253,13 @@ fn render_entity<'doc>(
                     for item in items {
                         blocks.push(match item {
                             InlineItem::Ref(id) => inline_body(doc, id, options)?,
-                            InlineItem::Prose(prose) => prose.clone(),
+                            InlineItem::Prose(prose) => {
+                                let stripped = strip_edge_rules(&prose);
+                                if stripped.is_empty() {
+                                    continue;
+                                }
+                                stripped
+                            }
                         });
                     }
                 }
@@ -700,9 +706,126 @@ fn heading_text(instance: &Instance, type_decl: &TypeDecl) -> Option<String> {
 /// Serialize a string as a YAML double-quoted scalar.
 ///
 /// Everything YAML would otherwise reinterpret (booleans, nulls, numbers,
+/// A Markdown horizontal-rule line (`---`, `***`, `___` with optional spaces).
+fn is_rule_line(line: &str) -> bool {
+    let trimmed = line.trim();
+    !trimmed.is_empty()
+        && (trimmed.starts_with("---") || trimmed.starts_with("***") || trimmed.starts_with("___"))
+        && trimmed.chars().all(|c| matches!(c, '-' | '*' | '_' | ' '))
+}
+
+/// Strip horizontal-rule lines (and the blank lines around them) from the
+/// leading and trailing edges of a rendered body, fence-aware: rules inside
+/// fenced code blocks stay untouched. Mid-body rules are preserved.
+pub(crate) fn strip_edge_rules(body: &str) -> String {
+    let lines: Vec<&str> = body.lines().collect();
+    let mut fenced = false;
+    let mut leading = 0;
+    for (index, line) in lines.iter().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("```") {
+            fenced = !fenced;
+        }
+        if fenced {
+            break;
+        }
+        if trimmed.is_empty() || is_rule_line(line) {
+            leading = index + 1;
+        } else {
+            break;
+        }
+    }
+    let mut trailing = 0;
+    fenced = false;
+    for line in lines.iter().rev() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("```") {
+            fenced = !fenced;
+        }
+        if fenced {
+            break;
+        }
+        if trimmed.is_empty() || is_rule_line(line) {
+            trailing += 1;
+        } else {
+            break;
+        }
+    }
+    let end = lines.len().saturating_sub(trailing);
+    if leading >= end {
+        return String::new();
+    }
+    lines[leading..end].join("\n")
+}
+
+/// Normalize section separators in a composed single document: drop author
+/// edge rules that sit directly before any `##`-or-deeper heading (they are
+/// redundant once the compiler owns separation), then insert one `---` before
+/// every top-level (`##`) section that is not already preceded by a rule.
+/// Fence-aware; the YAML frontmatter closer (followed by the `#` root
+/// heading) is never treated as a removable edge rule.
+pub(crate) fn normalize_section_rules(document: &str) -> String {
+    let lines: Vec<&str> = document.lines().collect();
+    let heading_after = |index: usize| -> bool {
+        lines[index + 1..]
+            .iter()
+            .find(|l| !l.trim().is_empty())
+            .is_some_and(|l| re_heading(l))
+    };
+    let mut fenced = false;
+    let mut out: Vec<String> = Vec::with_capacity(lines.len());
+    let mut pending_blank = 0usize;
+    for (index, line) in lines.iter().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("```") {
+            fenced = !fenced;
+        }
+        if !fenced
+            && is_rule_line(line)
+            && index + 1 < lines.len()
+            && heading_after(index)
+        {
+            continue; // edge rule before a heading: compiler owns separation
+        }
+        if !fenced && re_heading(line) && trimmed.starts_with("## ") && !trimmed.starts_with("### ") {
+            let previous_rule = out
+                .iter()
+                .rev()
+                .find(|l| !l.trim().is_empty())
+                .is_some_and(|l| is_rule_line(l));
+            if !previous_rule {
+                while pending_blank > 0 {
+                    out.push(String::new());
+                    pending_blank -= 1;
+                }
+                out.push("---".to_string());
+                out.push(String::new());
+            }
+        }
+        // Blank lines are deferred: they flush before the next content line
+        // (and before an inserted rule), never double-pushed.
+        if trimmed.is_empty() && index + 1 < lines.len() {
+            pending_blank += 1;
+            continue;
+        }
+        while pending_blank > 0 {
+            out.push(String::new());
+            pending_blank -= 1;
+        }
+        pending_blank = 0;
+        out.push(line.to_string());
+    }
+    out.join("\n")
+}
+
+fn re_heading(line: &str) -> bool {
+    let trimmed = line.trim_start();
+    trimmed.starts_with('#') && trimmed[1..].starts_with(|c: char| c == ' ' || c == '#')
+}
+
 /// leading zeros, control characters) stays a string because it is quoted and
 /// escaped here.
-fn yaml_double_quoted(value: &str) -> String {
+pub(crate) fn yaml_double_quoted(value: &str) -> String {
     let mut out = String::with_capacity(value.len() + 2);
     out.push('"');
     for c in value.chars() {
@@ -818,6 +941,120 @@ entity "Runbook" "ops-guide" {
         let md = render("core-guide");
         assert!(md.contains("## Introduction"));
         assert!(md.contains("## Rules"));
+    }
+
+    #[test]
+    fn author_edge_rules_are_replaced_by_automatic_section_separators() {
+        let src = r#"
+schema "t" {
+    type "Item" {
+        field "label" text heading
+        field "children" ref "Item" compose
+        field "body" body
+    }
+}
+
+entity "Item" "root" {
+    field "label" "Root"
+    field "children" [ "alpha", "beta" ]
+    field "body" """
+Root intro prose.
+"""
+}
+
+entity "Item" "alpha" {
+    field "label" "Alpha"
+    field "children" []
+    field "body" """
+Alpha prose.
+
+---
+
+Mid-body rule stays.
+
+---
+"""
+}
+
+entity "Item" "beta" {
+    field "label" "Beta"
+    field "children" []
+    field "body" """
+---
+
+Beta prose.
+"""
+}
+"#;
+        let md = compose(&doc(src), "root").expect("composition should succeed");
+        // Edge rules authored around bodies disappear; mid-body rules stay.
+        assert!(md.contains("Mid-body rule stays."));
+        // Exactly one automatic separator before each top-level section.
+        assert!(md.contains("---\n\n## Alpha"), "separator before Alpha: {md}");
+        assert!(md.contains("---\n\n## Beta"), "separator before Beta: {md}");
+        assert!(!md.contains("---\n\n---"), "no doubled rules: {md}");
+    }
+
+    #[test]
+    fn rules_inside_fenced_code_are_never_touched() {
+        let src = r#"
+schema "t" {
+    type "Item" {
+        field "label" text heading
+        field "body" body
+    }
+}
+
+entity "Item" "root" {
+    field "label" "Root"
+    field "body" """
+```text
+---
+fenced rule
+---
+```
+Trailing prose.
+
+---
+"""
+}
+"#;
+        let md = compose(&doc(src), "root").expect("composition should succeed");
+        assert!(md.contains("fenced rule"), "{md}");
+        let fenced_section = md.split("```text").nth(1).unwrap().split("```").next().unwrap();
+        assert!(fenced_section.contains("---"), "fenced rules intact: {md}");
+    }
+
+    #[test]
+    fn inline_prose_edge_rules_are_stripped() {
+        let src = r#"
+schema "t" {
+    type "Item" {
+        field "label" text heading
+        field "passages" ref ["Item"] inline optional
+        field "prose" ref ["Item"] inline optional
+        field "body" body
+    }
+}
+
+entity "Item" "root" {
+    field "label" "Root"
+    field "passages" [
+        prose {
+            Inline insight.
+
+            ---
+        }
+    ]
+    field "body" """
+Root body prose.
+"""
+}
+"#;
+        let md = compose(&doc(src), "root").expect("composition should succeed");
+        assert!(md.contains("Inline insight."), "{md}");
+        let tail = md.split("Inline insight.").nth(1).unwrap();
+        assert!(!tail.starts_with("\n\n---"), "edge rule stripped: {md}");
     }
 
     fn compose_with(source: &str, options: &ComposeOptions) -> String {
@@ -1113,10 +1350,10 @@ entity "Item" "appendix" {
 }
 "#;
         let markdown = compose(&doc(source), "root").unwrap();
-        let body = markdown.split("---\n").nth(2).unwrap();
+        let body = markdown.splitn(3, "---\n").nth(2).unwrap();
         assert_eq!(
             body,
-            "\n# Root\n\n## Left\n\n### Shared\n\n## Right\n\n### Shared\n"
+            "\n# Root\n\n---\n\n## Left\n\n### Shared\n\n---\n\n## Right\n\n### Shared\n"
         );
         assert!(markdown.contains("\"related\":\n  - \"appendix\""));
     }
@@ -1171,7 +1408,7 @@ Section section { label "Section" }
         let markdown = compose_with_numbering(&doc, "root", true).unwrap();
         assert!(markdown.ends_with(
             "# Root\n\n**[QUOTE]**\n\n> Quoted\n\nAuthored prose.\n\n\
-             An intervening note.\n\n**[QUOTE]**\n\n> Quoted\n\n## 1. Section\n"
+             An intervening note.\n\n**[QUOTE]**\n\n> Quoted\n\n---\n\n## 1. Section\n"
         ));
         assert!(compose(&doc, "quote")
             .unwrap()
