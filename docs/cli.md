@@ -140,23 +140,47 @@ vdl search deploy path/to/project/
 
 ## `vdl rename <old-id> <new-id> <file_or_dir> [--write]`
 
-Rename an entity ID across a project's sources: its package-local declaration,
-references, and `include <id>` directives in braced bodies. Bare references
-keep their bare form and use the new local name; dotted and quoted references
-keep their original form and receive the new full ID. A rename is refused when
-a preserved bare reference would resolve to something else. Includes are
-rewritten in their existing full or local spelling when they resolve to the
-renamed entity.
+Rename a chain of entity IDs across a project's sources: `<new-id>` replaces
+`<old-id>` and every ID under it (prefix match at dot boundaries), so one
+command moves a container and all of its descendants together. Only the
+chain head's declaration is rewritten; descendants keep their declaration
+spelling and pick up their new IDs from the rewritten `package` headers.
+The rewrite also covers reference values, `include <id>` directives in
+braced bodies, and `import` targets pointing into the chain; aliases and
+references through an alias stay untouched. A descendant whose declaration
+is spelled as a full ID would keep the old ID no matter what else is
+rewritten, so that rename is refused.
 
-Files named `<old-local>.vdl` and folders named `<old-local>` are renamed to
-the new local name. Without `--write` the command reports changed spellings,
-path moves, sorted-source order shifts, and edit totals without writing.
-With `--write`, the project is reloaded and validated, and its entity count
-must remain unchanged.
+Reference spellings are preserved: quoted stays quoted, dotted stays dotted,
+and a bare reference whose local name does not change is left as written —
+its resolution is verified against the simulated post-rename model. When a
+bare reference would resolve to something else after the rename, the command
+refuses with the file, line, and a suggestion (add an explicit import or use
+the quoted full ID). Every mapped ID must land on free space: a collision
+with an entity outside the chain (case-insensitive) refuses the rename.
+
+Only the head entity's own file is renamed by basename, when it is named
+`<old-local>.vdl`. Every folder named `<old-local>` anywhere under the
+project root (hidden folders included — the scan sees what source discovery
+sees) moves to the new local name, and sources inside a moving folder ride
+along. Every edit is spliced in memory, then each rewritten file is lexed
+and parsed before the first write; cross-file checks run in the simulated
+post-rename model, and the reloaded project is validated again after the
+write. A failed source write names the files that were already written. If
+a move fails partway through, the error lists the moves that already
+happened, the failed one, and the ones not attempted; there is no automatic
+rollback. Without `--write` the command prints the planned
+edits (import lines as whole statements), path moves, the ID mapping table
+(old -> new per entity ID), per-category edit totals, and sorted-source
+order shifts — and changes nothing. With `--write`, every planned
+destination is verified to exist before the project is reloaded, and the
+reloaded project must keep its entity count and its new head ID, carry no
+old IDs, and folders still carrying the old local name are reported as
+warnings.
 
 ```bash
 vdl rename soul.alignment.foundation soul.alignment.core path/to/project/
-vdl rename old.id new.id path/to/project/ --write
+vdl rename soul.alignment.foundation.attack-vectors soul.alignment.foundation.attack-surface path/to/project/ --write
 ```
 
 ## `vdl stats <file_or_dir> [--json]`

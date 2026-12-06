@@ -126,6 +126,7 @@ pub fn load_schema_project(path: &Path) -> VdlResult<SchemaProject> {
     let mut schema_locations: Vec<SourceLocation> = Vec::new();
     let mut entities: Vec<Instance> = Vec::new();
     let mut imports = Vec::new();
+    let mut packages = Vec::new();
     let mut legacy_files: Vec<PathBuf> = Vec::new();
 
     for (file, source, tokens, schema_file) in sources {
@@ -144,6 +145,7 @@ pub fn load_schema_project(path: &Path) -> VdlResult<SchemaProject> {
         };
 
         imports.extend(fragment.imports.iter().cloned());
+        packages.extend(fragment.packages.iter().cloned());
 
         if let Some(parsed) = fragment.schema {
             schema_locations.push(parsed.source_location.clone());
@@ -188,7 +190,7 @@ pub fn load_schema_project(path: &Path) -> VdlResult<SchemaProject> {
         });
     };
 
-    let mut doc = SchemaDoc { schema, entities, imports };
+    let mut doc = SchemaDoc { schema, entities, imports, packages };
     resolve_import_references(&mut doc)?;
     validator::schema::validate_schema(&doc)?;
 

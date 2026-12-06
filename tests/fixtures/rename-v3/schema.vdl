@@ -1,0 +1,9 @@
+schema "codex" {
+    type "artifact" {
+        field "title" text heading
+        field "note" body compose ["artifact"] optional
+        field "includes" ref "artifact" compose optional
+        field "passages" ref "artifact" inline optional
+        field "cites" ref "artifact" optional
+    }
+}

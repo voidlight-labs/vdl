@@ -344,11 +344,14 @@ fn cmd_stats(path: &str, json: bool) -> Result<()> {
     Ok(())
 }
 
-/// Rename an entity ID across a project's sources.
+/// Rename an entity ID chain across a project's sources: the ID itself plus
+/// every ID under it moves together.
 ///
-/// Without `--write` the command prints the planned edits; with it, the
-/// files are rewritten and the project is reloaded and revalidated as the
-/// final confirmation.
+/// Without `--write` the command prints the planned edits, the ID mapping
+/// table, and per-category totals; with it, the files are rewritten, the
+/// paths move, and the project is reloaded and audited as the final
+/// confirmation: every planned destination exists, no entity survives under
+/// an old ID, and folders still carrying the old local name are reported.
 fn cmd_rename(old: &str, new: &str, path: &str, write: bool) -> Result<()> {
     let source_path = Path::new(path);
     let was_file = source_path.is_file();
@@ -357,31 +360,84 @@ fn cmd_rename(old: &str, new: &str, path: &str, write: bool) -> Result<()> {
     let plan = wrap(crate::rename::plan(&project, old, new))?;
 
     for (file, count) in plan.per_file() {
-        let renamed = plan.path_renames.iter().find(|(from, _)| from == &file);
-        println!("  {} edit(s) in {}{}", count, file.display(), renamed.map(|(_, to)| format!(" -> {}", to.display())).unwrap_or_default());
+        let target = plan.path_map.resolve(&file);
+        let moved = if target != file {
+            format!(" -> {}", target.display())
+        } else {
+            String::new()
+        };
+        println!("  {} edit(s) in {}{}", count, file.display(), moved);
         for edit in plan.edits.iter().filter(|edit| edit.file == file) {
-            println!("    {:?}: {} -> {}", edit.kind, plan.source_spelling(edit), edit.replacement);
+            let import = plan.imports.iter().find(|import| {
+                import.source_location.file == *file && import.target_span.start == edit.start
+            });
+            if let (crate::rename::EditKind::Import, Some(import)) = (edit.kind, import) {
+                // Print the whole import statement, not the target splice:
+                // the span ends before the wildcard dot or the alias.
+                let suffix = match (&import.alias, import.wildcard) {
+                    (Some(alias), _) => format!(" as {alias}"),
+                    (None, true) => ".*".to_string(),
+                    (None, false) => String::new(),
+                };
+                let from = plan.source_spelling(edit);
+                let from = from.trim_end_matches('.');
+                let to = edit.replacement.trim_end_matches('.');
+                println!("    Import: import {from}{suffix} -> import {to}{suffix}");
+            } else {
+                println!(
+                    "    {:?}: {} -> {}",
+                    edit.kind,
+                    plan.source_spelling(edit),
+                    edit.replacement
+                );
+            }
         }
     }
-    for (from, to) in &plan.path_renames {
-        if !plan.edits.iter().any(|edit| &edit.file == from) {
-            let kind = if from.is_dir() { "folder" } else { "file" };
-            println!("  {kind}: {} -> {}", from.display(), to.display());
+    for path_move in plan.path_map.moves() {
+        if !plan.edits.iter().any(|edit| edit.file == path_move.from) {
+            let kind = if path_move.is_folder {
+                "folder"
+            } else {
+                "file"
+            };
+            println!(
+                "  {kind}: {} -> {}",
+                path_move.from.display(),
+                path_move.to.display()
+            );
         }
     }
+    if !plan.id_mappings.is_empty() {
+        println!("  id mapping ({} entity ID(s)):", plan.id_mappings.len());
+        for (from, to) in &plan.id_mappings {
+            println!("    {} -> {}", from, to);
+        }
+    }
+    let total_of = |kind| plan.edits.iter().filter(|edit| edit.kind == kind).count();
+    println!(
+        "  edit totals: declaration {}, reference {}, include {}, package {}, import {}",
+        total_of(crate::rename::EditKind::Declaration),
+        total_of(crate::rename::EditKind::Reference),
+        total_of(crate::rename::EditKind::Include),
+        total_of(crate::rename::EditKind::Package),
+        total_of(crate::rename::EditKind::Import),
+    );
     for shift in &plan.order_shifts {
         println!("  order shift: {shift} (accept the shift or choose a name that preserves sorted order)");
     }
     if plan.total() == 0 {
-        println!("No occurrences of \"{}\" outside its declaration.", plan.old);
+        println!(
+            "No occurrences of \"{}\" outside its declaration.",
+            plan.old
+        );
     }
     for warning in &plan.warnings {
         println!("warning: {warning}");
     }
     let reload_path = if was_file {
-        plan.path_renames.iter().find(|(from, _)| from == source_path).map(|(_, to)| to.as_path()).unwrap_or(source_path)
+        plan.path_map.resolve(source_path)
     } else {
-        source_path
+        source_path.to_path_buf()
     };
     if !write {
         println!(
@@ -394,9 +450,18 @@ fn cmd_rename(old: &str, new: &str, path: &str, write: bool) -> Result<()> {
     }
 
     plan.apply().map_err(|e| miette!("{}", e))?;
-    let reloaded = wrap(project::load_schema_project(reload_path))?;
+    // Audit the destinations before reloading: every planned move must have
+    // landed.
+    wrap(crate::rename::verify_path_map_destinations(
+        plan.path_map.moves(),
+    ))?;
+    let reloaded = wrap(project::load_schema_project(&reload_path))?;
     if reloaded.doc.entities.len() != entity_count {
-        return Err(miette!("rename changed entity count from {} to {}; inspect the moved sources", entity_count, reloaded.doc.entities.len()));
+        return Err(miette!(
+            "rename changed entity count from {} to {}; inspect the moved sources",
+            entity_count,
+            reloaded.doc.entities.len()
+        ));
     }
     if reloaded.doc.instance(new).is_none() {
         return Err(miette!(
@@ -404,6 +469,69 @@ fn cmd_rename(old: &str, new: &str, path: &str, write: bool) -> Result<()> {
             new
         ));
     }
-    println!("✓ Renamed \"{}\" → \"{}\" across {} file(s).", plan.old, plan.new, plan.per_file().len());
+    wrap(crate::rename::verify_no_old_ids(
+        &reloaded.doc,
+        &plan.id_mappings,
+    ))?;
+    let old_local = crate::rename::local_segment(&plan.old);
+    for folder in wrap(stale_folders(
+        &project.root,
+        &old_local,
+        plan.path_map.moves(),
+    ))? {
+        println!(
+            "warning: folder '{}' still carries the old name \"{}\"; rename it manually if it belongs to the chain",
+            folder.display(),
+            old_local
+        );
+    }
+    println!(
+        "✓ Renamed \"{}\" → \"{}\" across {} file(s).",
+        plan.old,
+        plan.new,
+        plan.per_file().len()
+    );
     Ok(())
+}
+
+/// Folders anywhere under `root` still named `old_local` that the rename did
+/// not move. The compiler is name-blind, so this is a warning, not a refusal.
+/// The walk sees exactly what source discovery sees: hidden folders included,
+/// read errors reported, not swallowed.
+fn stale_folders(
+    root: &Path,
+    old_local: &str,
+    moves: &[crate::rename::PathMove],
+) -> VdlResult<Vec<PathBuf>> {
+    let report = |dir: &Path, error: std::io::Error| crate::error::VdlError::Io {
+        message: format!("Failed to scan directory {}: {}", dir.display(), error),
+    };
+    let mut stale = Vec::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        let entries = fs::read_dir(&dir).map_err(|error| report(&dir, error))?;
+        for entry in entries {
+            let entry = entry.map_err(|error| report(&dir, error))?;
+            let path = entry.path();
+            let is_dir = fs::metadata(&path)
+                .map(|metadata| metadata.is_dir())
+                .unwrap_or(false);
+            if !is_dir {
+                continue;
+            }
+            let name = path
+                .file_name()
+                .map(|name| name.to_string_lossy().to_string());
+            let matches = name
+                .as_deref()
+                .is_some_and(|name| name.eq_ignore_ascii_case(old_local));
+            let moved_away = moves.iter().any(|move_| move_.from == path);
+            if matches && !moved_away {
+                stale.push(path.clone());
+            }
+            stack.push(path);
+        }
+    }
+    stale.sort();
+    Ok(stale)
 }

@@ -1,0 +1,9 @@
+package soul.alignment.threat-model
+
+import soul.alignment.threat-model.attack-vectors.*
+
+artifact threat-model {
+    field "title" "Threat model"
+    field "note" """Container chain root."""
+    field "includes" [ attack-vectors ]
+}

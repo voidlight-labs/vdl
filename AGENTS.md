@@ -47,7 +47,7 @@ src/
 ├── graph/          # Graph build over the schema model; JSON/DOT/search-index renderers
 ├── export/         # Structured JSON export: build over SchemaDoc + serde serializer
 ├── stats.rs        # Field-population and reference-health report
-├── rename.rs       # Entity ID rewrite across sources (span-based, validated)
+├── rename.rs       # Chain-closure ID rewrite + path moves (span-based, validated)
 ├── fsutil.rs       # File identity: canonical anchors, device/inode, Windows file ID
 ├── cli/            # clap 4.5 commands + miette error reporting
 ├── error.rs        # VdlError enum with source locations
@@ -105,13 +105,27 @@ Read this before changing the parser, validator, or renderer.
 - **`compose --out` guards project inputs before truncating.** Comparisons
   use `fsutil::paths_alias`/`canonical_anchor`; do not add a second identity
   implementation.
+- **Rename is prefix-closure.** One `vdl rename OLD NEW` maps OLD and every
+  ID under it (dot-boundary prefix) in one validated plan: the head's
+  declaration (descendants keep their spelling and follow the rewritten
+  `package` headers), references (spellings preserved; bare references whose
+  local name does not change stay untouched and are verified against the
+  simulated model), braced-body includes, `package` headers, `import`
+  targets, and all path moves through the single `rename::PathMap`
+  (whole-tree folder scan with discovery-equal visibility, shallow-first
+  apply). Every edit is spliced, lexed, and parsed in memory before the
+  first write; a failed move reports completed, failed, and not-attempted
+  operations (no rollback). Dry run prints the ID mapping table; `--write`
+  audits the destinations right after the moves, then reloads and requires
+  an unchanged entity count, the new head ID, no old IDs, and stale
+  same-named folders are reported as warnings.
 - **Adding a schema rule:** add a function returning `Vec<ValidationError>`
   in `src/validator/schema.rs`, call it from `collect_schema_errors`, add a
   unit test named `v<N>_*`, and add the row to `docs/validation.md`.
 
 ### CLI (`src/cli/`)
 - Commands: `validate`, `compile`, `compose`, `graph`, `search`, `export`,
-  `stats`, `rename`.
+  `stats`, `rename` (prefix-closure chain rename, see Key Design Decisions).
 - `validate`, `compose`, `graph`, `search`, and `export` accept a project
   directory without a manifest.
 - `graph` emits `--format json|dot|index` with an optional `--root` one-hop
@@ -178,6 +192,14 @@ parse the fixtures and representative project sources. See
   renders the full project graph (no `--root` filter in the manifest).
 - **No cross-project references.** Every referenced ID must be declared in
   the same project.
+- **`rename` does not roll back a failed apply.** All edits are planned and
+  verified before the first write; if a move or a write then fails, the
+  command reports which operations completed, failed, and were not attempted,
+  and leaves the tree for manual recovery.
+- **`rename` containment check ignores Windows junctions.** The check that a
+  renamed folder stays inside the project relies on `is_symlink()`; a
+  junction named after the entity can still be scheduled for a move. The
+  symlink tests are `cfg(unix)` only.
 
 ## Updating This Document
 
