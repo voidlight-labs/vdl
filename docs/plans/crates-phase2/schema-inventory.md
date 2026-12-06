@@ -1,0 +1,407 @@
+# Schema inventory: master-codex (input for amendment A)
+
+Read-only inventory of type declarations and type usage in
+`F:\voidlight-master-codex`, read 2026-12-06. Purpose: the owner-approved
+amendment moves type ownership into per-module schema blocks (amendment A),
+so the design needs to know which types exist, who uses them, and where the
+hard splits are. Another session may be editing that repository's content;
+every number below is the state as read, and `vdl/dist` (the configured
+`out_dir`) is excluded everywhere. Every number traces to a command in the
+Method section or to a file read directly.
+
+## Types declared in the root schema block
+
+`schema.vdl` holds the only schema block in the repository (`voidlight-soul`):
+7 types, 40 field declarations. The 40 `field "` occurrences in the whole
+repository are exactly these declarations: entity files use the compact
+instance form (`type id {`) and bare field names, with zero `entity "` long
+form occurrences, so the line-start greps below have no long-form blind spot.
+
+| Type | Fields (summary) | Ref target types used | Composition |
+|---|---|---|---|
+| `framework` | `title` (heading), `version`, `based_on`, `grounded_in`, `body`, `opening_axioms`, `includes` | axiom (`based_on`, `opening_axioms`), revelation (`grounded_in`), artifact (`includes`) | `body` compose ["artifact"] |
+| `axiom` | `title` (heading), `cites`, `passages`, `includes`, `body` | revelation (`cites`, `passages`), synthesis, analogy, audit_note (`passages`), artifact (`includes`) | none |
+| `artifact` | `title` (heading), `cites`, `passages`, `includes`, `body` (optional) | same ref set as `axiom` | none |
+| `revelation` | `title` (heading, optional), `source`, `surah`, `locator`, `cites`, `notes`, nine text evidence fields, `body` (optional) | revelation (`cites`), audit_note (`notes`) | none |
+| `synthesis` | `cites`, `body` | revelation (`cites`) | none |
+| `analogy` | `cites`, `body` | revelation (`cites`) | none |
+| `audit_note` | `auditor`, `date`, `body` | none | none |
+
+Field-level unused surface: `revelation.notes` is supplied by zero files
+repo-wide, and body include directives (`include <id>`) occur zero times
+repo-wide, so the `framework` compose arm has no live use; composition runs
+through the `includes` field (module standard update 2026-11-29: human-os
+moved composition from body include directives to `includes [...]`).
+
+## Instance matrix (who instantiates which type)
+
+Module = top-level directory. Files = files declaring at least one instance
+of the type; instances = declarations found. They differ only where one
+passages file bundles several passage entities.
+
+| Type | `axiom/` | `dalil/` | `divine-alignment/` | `human-os/` | `riya-checker/` | `universal-inversion/` | files | instances |
+|---|---|---|---|---|---|---|---|---|
+| `framework` | 0 | 0 | 1 | 1 | 1 | 1 | 4 | 4 |
+| `axiom` | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| `artifact` | 13 | 0 | 113 | 38 | 10 | 9 | 183 | 183 |
+| `revelation` | 8 | 87 | 27 | 0 | 0 | 5 | 127 | 147 |
+| `synthesis` | 13 | 0 | 64 | 0 | 1 | 7 | 85 | 116 |
+| `analogy` | 3 | 0 | 21 | 0 | 0 | 5 | 29 | 32 |
+| `audit_note` | 1 | 87 | 2 | 0 | 1 | 0 | 91 | 91 |
+
+Notes:
+
+- File accounting closes exactly: artifact 183 + framework 4 + axiom 1 +
+  passages sibling files 93 (axiom 13, divine-alignment 71, riya-checker 2,
+  universal-inversion 7) + dalil 87 = 368 entity files, plus `schema.vdl` =
+  the 369 `.vdl` files found under the repository root.
+- dalil: 87 files, each exactly one `revelation` plus one `audit_note` (spot
+  check: `dalil/hadith/bukhari/1.vdl` declares `revelation 1` and
+  `audit_note sanad-1-2026-11-15`).
+- Every `passages` supplier has a sibling `<artifact>.passages.vdl` in the
+  same directory (suppliers 13/71/2/7 = sibling files 13/71/2/7 per module).
+- `framework` instances: `divine-alignment/divine-alignment.vdl`,
+  `human-os/human-os.vdl`, `riya-checker/riya-checker.vdl`,
+  `universal-inversion/universal-inversion.vdl`.
+- human-os instantiates no passage type (0 revelation, synthesis, analogy,
+  audit_note) and supplies no `based_on`: its framework uses `grounded_in`
+  and `includes` only.
+- riya-checker instantiates no revelation: `cites` 0, `grounded_in` 0, and
+  its passages files hold 5 synthesis + 1 audit_note (grep over
+  `riya-checker/`).
+
+## Ref usage (who supplies which ref field)
+
+Files supplying each field (bare-name form; see Method for the pattern):
+
+| Field | Target type(s) | `axiom` | `dalil` | `divine-alignment` | `human-os` | `riya-checker` | `universal-inversion` |
+|---|---|---|---|---|---|---|---|
+| `based_on` | axiom | 0 | 0 | 1 | 0 | 1 | 1 |
+| `opening_axioms` | axiom | 0 | 0 | 1 | 0 | 0 | 0 |
+| `grounded_in` | revelation | 0 | 0 | 0 | 1 | 0 | 1 |
+| `includes` | artifact | 2 | 0 | 32 | 8 | 1 | 1 |
+| `cites` | revelation | 17 | 0 | 61 | 4 | 0 | 7 |
+| `passages` | revelation / synthesis / analogy / audit_note | 13 | 0 | 71 | 0 | 2 | 7 |
+| `notes` | audit_note | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Caveat: a `passages` list may mix the four allowed types, so the supplier
+count is not a per-type target count. The per-type fact is the instance
+matrix above. Spot checks confirm passage items resolve to entities in the
+sibling passages file of the same directory (`axiom/axiom-zero/afal-vs-dzat.vdl`
+lists `synthesis-lokus-manifestasi`, declared in its sibling passages file;
+`divine-alignment/agency-and-qadar/alignment-agent/agency-vs-fatalisme.vdl`
+lists `synthesis-spektrum-agency`, same pattern). Quoted full IDs never
+appear inside field lists (0 occurrences), so all cross-package references
+flow through file-local imports.
+
+## Cross-module edges (dependencies that already exist in content)
+
+`package` prefixes per module (from `package` headers):
+
+| Module | Package prefixes seen |
+|---|---|
+| `axiom/` | `soul`, `soul.axiom-zero.*` |
+| `dalil/` | `soul.revelation.*` (quran, hadith) |
+| `divine-alignment/` | `soul`, `soul.alignment.*` |
+| `human-os/` | `soul`, `soul.human-os.*` |
+| `riya-checker/` | `soul`, `soul.riya-checker.*` |
+| `universal-inversion/` | `soul`, `soul.universal-inversion.*` |
+
+Import targets pointing outside the module's own namespace:
+
+- axiom → dalil: `soul.revelation.quran.*` coordinates (dozens; for example
+  35.16-17, 30.30, 7.172-173, each imported by the passages files) and
+  `soul.revelation.hadith.*` coordinates (for example `bukhari.1`,
+  `bukhari.4205`, `muslim.1907`)
+- divine-alignment → dalil: many `quran` coordinates (for example 2.102,
+  2.286, 39.42, up to 5 imports each) and `hadith` coordinates (12 files,
+  38 import lines, for example `bukhari.1` in `boot-sequence-niat`)
+- human-os → dalil: 4 `quran` coordinates (for example 55.33, 7.172, 30.30,
+  13.28); no hadith imports
+- universal-inversion → dalil: several `quran` coordinates (for example
+  7.172-173, 53.49, 20.97, 20.88) and `hadith` coordinates (`bukhari.4920`,
+  `muslim.2942`)
+- riya-checker: no import outside `soul.riya-checker.*`
+- dalil: no imports at all
+
+Same-package references without import: `based_on [axiom-zero]` in the
+divine-alignment, riya-checker, and universal-inversion frameworks, and
+`opening_axioms [axiom-zero]` in divine-alignment (all files declare
+`package soul`, and `soul.axiom-zero` resolves inside it).
+
+Build target context: master-codex `vdl.toml` carries 45 `[[build.markdown]]`
+targets, none under `soul.revelation` (dalil), consistent with the
+library-module discussion in the design doc section 5.
+
+## Cross-module vs single-module vs unused
+
+| Type | Instantiated in | Ref-target consumers | Verdict |
+|---|---|---|---|
+| `framework` | 4 modules (divine-alignment, human-os, riya-checker, universal-inversion) | none (no field targets it) | cross-module, instance-only |
+| `axiom` | axiom module only (1 instance) | `based_on` + `opening_axioms` (3 modules) | single-module instances, cross-module refs |
+| `artifact` | 5 modules (all but dalil) | `includes` (5 modules); compose arm unused | cross-module |
+| `revelation` | 4 modules (dalil 87, axiom, divine-alignment, universal-inversion) | `grounded_in`, `cites`, `passages` (4 modules) | cross-module |
+| `synthesis` | 4 modules (axiom, divine-alignment, riya-checker, universal-inversion) | `passages` | cross-module |
+| `analogy` | 3 modules (axiom, divine-alignment, universal-inversion) | `passages` | cross-module |
+| `audit_note` | 4 modules (dalil 87, axiom, divine-alignment, riya-checker) | `notes` (0 suppliers), `passages` | cross-module |
+
+Unused types: none. Unused schema surface is field-level only
+(`revelation.notes`; the `framework` compose arm), listed above. This table
+is entity-level; under the decided layered type ownership (below) every
+content module additionally depends on the framework owner, the axiom
+module, dalil, and the middle module, in that order, for type declarations;
+dalil, as the base owner, depends on none of them.
+
+## Type-to-type reference graph (schema.vdl)
+
+V13 runs without instances: `check_type_declarations` rejects a `ref` or
+body compose target type that no loaded declaration provides, even when no
+entity supplies a value
+(`C:\Users\khayren\voidlight\vld-compiler\src\validator\schema.rs:225-240`,
+read 2026-12-06). With amendment A (a type is owned by the module that
+declares it in its schema block), schema declarations alone create hard
+dependency edges between type owners, independent of any entity reference.
+The graph, verified by reading `schema.vdl`:
+
+| Type | Refs to (field: targets) |
+|---|---|
+| `framework` | `axiom` (`based_on`, `opening_axioms`), `revelation` (`grounded_in`), `artifact` (`includes`; `body` compose ["artifact"]) |
+| `axiom` | `revelation` (`cites`, `passages`), `synthesis`, `analogy`, `audit_note` (`passages`), `artifact` (`includes`) |
+| `artifact` | `revelation` (`cites`, `passages`), `synthesis`, `analogy`, `audit_note` (`passages`), `artifact` (`includes`, self) |
+| `revelation` | `revelation` (`cites`, self), `audit_note` (`notes`) |
+| `synthesis` | `revelation` (`cites`) |
+| `analogy` | `revelation` (`cites`) |
+| `audit_note` | none |
+
+## Proposed split: owner decision (2026-12-06), layered option (b)
+
+The first draft of this inventory proposed dalil owning `revelation`, a
+shared module owning `framework`, `artifact`, `synthesis`, `analogy`,
+`audit_note`, and the axiom module owning `axiom`, with entity-usage edges
+implying an acyclic graph rooted at shared. That acyclicity claim is
+retracted: it held for entity-usage edges only. Under the draft's ownership,
+schema-level edges run both ways: shared holds `framework`, which references
+`axiom` and `revelation`, so shared depends on the axiom module and dalil,
+while `revelation` (dalil) references `audit_note` (shared), so dalil
+depends on shared: a cycle, enforced by V13 on schema declarations alone.
+
+The rejected alternative is recorded for history: **option (a)**, one
+vocabulary module holding all seven types (today's `schema.vdl` becoming a
+single types-only module per amendment A.1). It would have kept
+inter-module edges to entity references only and made "riya-checker needs no
+dalil" true at every level. It lost on ownership granularity: the owner
+chose finer ownership, so dalil carries its own two types and the middle
+vocabulary is separable from framework.
+
+**Owner decision (2026-12-06): option (b), layered ownership.**
+
+| Layer | Owner | Types |
+|---|---|---|
+| base | dalil module | `revelation`, `audit_note` |
+| middle | middle module (name: owner decision, open) | `artifact`, `synthesis`, `analogy` |
+| concept | axiom module | `axiom` |
+| top | exactly one owner, two candidates below (owner decision, open) | `framework` |
+
+**Open with the owner: who owns `framework`.** The type references `axiom`,
+`revelation`, and `artifact`, so its owner sits above all three layers:
+
+| Option | Gains | Pays |
+|---|---|---|
+| (i) the axiom module owns `framework` (fused into the axiom module's existing schema block; a module holds at most one schema block, so this edits that block rather than adding a second) | no new module; framework modules carry one fewer type dependency | mixes layers: a major bump of module axiom, active content, reaches every framework module, including human-os and riya-checker, which reference no axiom entity |
+| (ii) a separate types-only module above the axiom module (this inventory's recommendation) | clean layering; framework modules depend on the types-only owner, so axiom content churn reaches them only through that module's surface, just the `framework` type; A.1 makes a types-only module legal and cheap | one more module to name and govern; framework modules carry four type dependencies |
+
+The owner's concept definition (a framework is the unity layer above
+separate inquiries) hints toward a separate top layer, which colors option
+(ii) favorably; recorded as a hint, not a decision.
+
+Implied module dependency graph under option (b), drawn with option (ii)
+for illustration (owner decision pending); edges read "declares dependency
+on", type-level edges included:
+
+```
+dalil                (root: owns revelation + audit_note; depends on none)
+middle               -> dalil
+axiom module         -> dalil, middle
+framework owner      -> dalil, middle, axiom module
+divine-alignment     -> framework owner, axiom module, dalil, middle
+human-os             -> framework owner, axiom module (expected, see below), dalil, middle
+riya-checker         -> framework owner, axiom module, dalil, middle
+universal-inversion  -> framework owner, axiom module, dalil, middle
+```
+
+Acyclic once the framework owner is chosen: every edge points upward in the
+type layering, and the entity-usage edges (axiom module, dalil) already fit
+it. The human-os edge to the axiom module is an expected edge, not yet
+present in today's content: the owner confirmed (2026-12-06) that human-os
+is meant to be axiom-based, but its files do not supply `based_on` yet;
+that is a content follow-up in master-codex, not a design cost.
+
+Consequences of (b), stated as paid:
+
+- Validation order follows the graph: dalil, middle, axiom module, framework
+  owner, then the content modules.
+- Every framework module depends on dalil and the axiom owner for type
+  declarations alone. For riya-checker, which references neither axiom nor
+  revelation entities anywhere, the dalil edge is a pure type-level cost;
+  the entity-level statement "riya-checker needs no dalil" is corrected:
+  true at the entity level, false at the type level. For human-os the axiom
+  edge is a design confirmation (owner, 2026-12-06), not a cost; the
+  missing `based_on` is the content follow-up above.
+- Every module manifest must declare its type dependencies, and the
+  portability test (A.4) uses exactly that same declared set.
+- Content migration peels types off today's root `schema.vdl` from the
+  bottom layer up (controller decision, 2026-12-06): each step moves only
+  types whose references point entirely at layers already further down, so
+  no step ever leaves a type pointing at an owner that is not a declared
+  dependency. Step 0: this is a plan for after the amendment-era compiler
+  exists; today's loader rejects two schema blocks (F1), so none of it can
+  run against the current compiler. The green-at-every-step claim is
+  reasoning from the written rules, untested until that compiler exists.
+  1. Turn the root into a temporary types-only module owning all seven
+     types, with a manifest (A.1); every content manifest declares a
+     dependency on it. No declaration moves.
+  2. Move `revelation` + `audit_note` into the dalil module's schema block
+     (they reference only each other); the root module now owns five types
+     (`framework`, `axiom`, `artifact`, `synthesis`, `analogy`) and its
+     manifest declares dalil.
+  3. Move `artifact` + `synthesis` + `analogy` into the middle module's
+     schema block (they reference only dalil's types and each other); the
+     root module now owns two types (`framework`, `axiom`) and its
+     manifest adds the middle module.
+  4. Move `axiom` into the axiom module's schema block; the root module now
+     owns one type (`framework`) and its manifest adds the axiom module.
+  5. The root module is exactly the framework owner. Under option (ii),
+     name it (owner decision pending) and the migration is done. Under
+     option (i), fuse `framework` into the axiom module's existing schema
+     block (one schema block per module), delete the root module, and
+     point the content manifests that referenced it at the axiom module;
+     the axiom module's manifest already declares dalil and the middle
+     module, so every closure stays complete.
+  Content manifests are written once (step 1) and stay pointing at the root
+  throughout: the root's declared dependencies keep every content closure
+  complete by transitivity. One final optional step exists only if direct
+  declaration becomes the rule (open question in the design doc): repoint
+  content manifests at the final type owners. Under option (ii) the
+  workspace ends with eight modules (dalil, middle, axiom module, framework
+  owner, and the four content modules), one of them types-only; under
+  option (i) it ends with seven.
+
+## Hard cases
+
+1. `revelation` has a double life: registry entries in dalil (coordinate IDs)
+   and local evidence passages in axiom (12 instances), divine-alignment
+   (32), universal-inversion (16). Under the decided layered ownership those
+   three modules depend on dalil; they already import dalil coordinates, so
+   the entity-level edge is not new. The alternative, a separate passage
+   evidence type, is a content migration and belongs to the content
+   standard, not the compiler. Related content question: whether the local
+   revelation passages duplicate dalil text that the coordinate convention
+   says to cite, not copy.
+2. The composition vocabulary (`framework` instantiated by four modules,
+   `artifact` by five) forces every content module to depend on the middle
+   module and the framework owner for type declarations; those two owners
+   are load-bearing for the whole workspace. Amendment A.2 (schema block
+   optional per module, types-only blocks allowed) is what makes such
+   owners expressible at all.
+3. dalil is dependency-free under the decided layered ownership: it owns
+   both `revelation` and `audit_note`, the only types its files
+   instantiate. This corrects the first draft, where `audit_note` sat in a
+   shared module and dalil would have depended on it.
+4. riya-checker needs no dalil at the entity level (no revelation reference
+   anywhere), but at the type level it depends on dalil like every module:
+   its artifacts' passages name `audit_note`- and `synthesis`-typed
+   passages, and under the layered ownership `audit_note` is dalil-owned
+   while `synthesis` (middle) itself references dalil's `revelation`.
+   Entity-level dependency sets still differ per module (riya-checker has
+   no dalil entity edge), but type-level dependency sets are uniform for
+   all content modules.
+5. Dead schema surface (`notes`, the `framework` compose arm): keeping or
+   dropping it is a content standard decision. The compiler stays
+   domain-agnostic either way; the guard test
+   `tests/schema_test.rs::renaming_types_needs_no_rust_change` in the
+   compiler repository must keep passing whatever the content decides.
+6. human-os supplies no `based_on` yet: the owner confirmed (2026-12-06)
+   that human-os is meant to be axiom-based, so today's shape is a content
+   gap, recorded as follow-up for the master-codex content standard, not a
+   design cost. Until the content fixes it, the human-os to axiom edge
+   exists only at the type level.
+
+## Open questions for the owner (from this inventory)
+
+1. Names: the middle module owning `artifact`, `synthesis`, `analogy`, and
+   under option (ii) the top module owning `framework` (content standard;
+   the compiler never sees either name).
+2. Owner of type `framework`: the axiom module (option i) or a separate
+   types-only module above it (option ii, this inventory's recommendation);
+   trade-offs in the proposed-split section.
+3. Dead surface: keep or drop `revelation.notes` and the `framework` compose
+   arm (content standard).
+4. Local revelation passages in axiom, divine-alignment, universal-inversion
+   versus dalil citations: duplication check (content standard).
+5. Content follow-up (owner-confirmed): human-os does not supply `based_on`
+   yet; the fix goes through the content standard, not the compiler.
+
+## Method (commands and reads, all read-only)
+
+Run from `F:\voidlight-master-codex` in Git Bash, 2026-12-06. `--exclude-dir=dist`
+guards against `vdl/dist`; the find commands use `-not -path './vdl/*'`.
+
+1. File counts: `find . -name '*.vdl' -not -path './vdl/*' | wc -l` → 369;
+   per top-level entry: same find piped to
+   `sed 's|^\./||' | awk -F/ '{print $1}' | sort | uniq -c` → axiom 27,
+   dalil 87, divine-alignment 185, human-os 39, riya-checker 13,
+   universal-inversion 17, schema.vdl 1.
+2. Schema block locations:
+   `grep -rlE '^[[:space:]]*schema[[:space:]]+"' --include='*.vdl' --exclude-dir=dist .`
+   → `./schema.vdl` only.
+3. Long-form usage: `grep -rn 'entity "' --include='*.vdl' --exclude-dir=dist .`
+   → 0; `grep -rn 'field "' --include='*.vdl' --exclude-dir=dist .` → 40,
+   and `grep -c 'field "' schema.vdl` → 40, so all 40 are schema
+   declarations.
+4. Instance matrix, per type T and module M (files and matches):
+   `grep -rlE "^[[:space:]]*${T}[[:space:]]+[^[:space:]\"{]+[[:space:]]*\{" --include='*.vdl' "$M"`
+   and the same with `-rh` for match counts. files = matches for every
+   single-instance-per-file type (framework, axiom, artifact, and dalil
+   columns); passages types exceed files where passages files bundle
+   entities.
+5. Ref supplies, per field F and module M:
+   `grep -rlE "^[[:space:]]*${F}[[:space:]]*\[" --include='*.vdl' "$M"`
+   (files) and `-rh` (matches). Valid ref values are always bracket lists
+   (value shape rule), so the `[` anchor is exact.
+6. Include directives:
+   `grep -rE "^[[:space:]]*include[[:space:]]+[^[:space:]]" --include='*.vdl' --exclude-dir=dist .`
+   → 0 files, 0 matches.
+7. Passages sibling files: `find "$M" -name '*.passages.vdl' | wc -l` per
+   module → 13, 0, 71, 0, 2, 7.
+8. Packages and imports per module:
+   `grep -rhE '^[[:space:]]*package[[:space:]]' --include='*.vdl' "$M" | sed 's/package //' | sort -u`
+   and `grep -rhE '^[[:space:]]*import[[:space:]]' --include='*.vdl' "$M" | sed 's/import //;s/ as .*//' | sort | uniq -c | sort -rn`.
+   Revelation import prefixes per module (counts are import lines, not
+   files):
+   `grep -rhoE 'import soul\.revelation\.[a-z]+' --include='*.vdl' "$M" | sort | uniq -c`
+   → axiom quran 26, hadith 4; divine-alignment quran 130, hadith 38;
+   human-os quran 5; universal-inversion quran 27, hadith 2. Hadith file
+   counts: `grep -rl "soul.revelation.hadith" --include='*.vdl' "$M" | wc -l`
+   → axiom 4 files, divine-alignment 12 files, universal-inversion 2 files,
+   human-os 0.
+9. Quoted full IDs in field lists:
+   `grep -rnE '(based_on|grounded_in|opening_axioms|includes|cites|passages)[[:space:]]*(\[[[:space:]]*)?"soul\.' --include='*.vdl' --exclude-dir=dist .`
+   → 0.
+10. `based_on` occurrences:
+    `grep -rn 'based_on' --include='*.vdl' --exclude-dir=dist .` → schema.vdl
+    declaration + the three framework files listed above.
+11. Build targets: `grep -c '\[\[build.markdown\]\]' vdl.toml` → 45;
+    `grep -c 'root = "soul.revelation' vdl.toml` → 0.
+12. Spot checks (files read directly): `schema.vdl` (all 7 types, 40 fields,
+    and the type-to-type reference graph),
+    `axiom/axiom-zero/axiom-zero.vdl` (compact form, `package soul`),
+    `axiom/axiom-zero/afal-vs-dzat.vdl` + `afal-vs-dzat.passages.vdl`
+    (passages mix prose and synthesis/revelation refs resolved in the
+    sibling), `divine-alignment/divine-alignment.vdl` (framework head:
+    `based_on`, `opening_axioms`, `includes`, `body`),
+    `divine-alignment/agency-and-qadar/alignment-agent/agency-vs-fatalisme.vdl`
+    + sibling passages file, `dalil/hadith/bukhari/1.vdl` (revelation +
+    audit_note), `vdl.toml` (target counts only).
+
+Schema field-to-target mapping (the "Target type(s)" column above) is read
+from `schema.vdl` directly, not derived from greps.
