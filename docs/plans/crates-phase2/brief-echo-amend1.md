@@ -131,3 +131,42 @@ contoh consumer.
 
 Ini review terakhir arc ini. Pisahkan gate verdict (PASS/FAIL) dari sisa
 Minor. Report: format sama seperti seksi Report di atas.
+
+## Re-review 3 (2026-12-07) - Delta 5 dan Delta 6
+Siklus: dispatch sempit atas persetujuan owner. Reviewer baru, independen.
+Snapshot: working tree di atas commit 7c91d9f setelah Delta 5 dan Delta 6 di
+brief-cadence-amend1.md. Baca tambahan: kedua seksi delta itu dan seksi
+Delta 5-6 di report-cadence-amend1.md.
+
+Yang dinilai: (a) S1, N1, N2, N3 tertutup; (b) urutan migrasi langkah 1-5
+konsisten dengan aturan dokumen sendiri di setiap langkah: tepi manifest
+dalil dan module axiom eksplisit, dua tukar atomik (langkah 2 dan 4) dengan
+alasan kegagalan yang benar, tidak ada langkah dengan siklus, schema block
+hilang, atau file yang tidak tercakup module mana pun; (c) opsi (ii)
+berlabel diputuskan, opsi (i) alternatif ditolak, nama module tetap
+terbuka tanpa nama terkarang; (d) tidak ada perubahan di luar Delta 5-6.
+Verifikasi controller: langkah migrasi dibaca ulang setelah Delta 6.
+
+Report: format sama seperti seksi Report di atas.
+
+## Re-review 4 (2026-12-07) - Delta 7
+Siklus: klarifikasi dalam siklus berjalan. Reviewer baru, independen.
+Snapshot: working tree di atas 7c91d9f setelah Delta 7. Baca tambahan: seksi
+Delta 7 di brief implementasi dan di report.
+
+Yang dinilai: (a) T1 dan M1-M4 tertutup; (b) urutan migrasi langkah 1-5
+konsisten dengan aturan dokumen di tiap langkah untuk keempat hal sekaligus:
+kepemilikan type dan schema block, siklus manifest, resolusi nama (import
+target dan bare ref terhadap konten nyata master-codex), dan cakupan direktori;
+(c) tepi entity-level di langkah 1 cocok dengan konten hari ini, termasuk
+human-os yang tidak memakai entity axiom; (d) lokasi module root sementara
+tertulis dan konsisten dengan aturan module = direktori top-level serta
+discovery; (e) tidak ada perubahan di luar Delta 7.
+
+Verifikasi controller yang sudah jalan: hitung ulang file yang meng-import
+`soul.revelation` per module = axiom 17, divine-alignment 61, human-os 5,
+riya-checker 0, universal-inversion 8; `based_on`/`opening_axioms` di
+divine-alignment (2 baris), riya-checker (1), universal-inversion (1). Cocok
+dengan dokumen. Langkah 1-2 dibaca ulang.
+
+Report: format sama seperti seksi Report di atas.

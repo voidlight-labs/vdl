@@ -320,3 +320,94 @@ Verifikasi tambahan:
 - implementer: self-check ulang.
 - controller: cek urutan migrasi dan contoh, lalu Echo baru. Setelah verdict
   dilaporkan ke owner, apa pun hasilnya.
+
+## Delta 5 (2026-12-07) - temuan Re-review 2 + keputusan owner
+Siklus: di luar budget 3/3, atas persetujuan eksplisit owner 2026-12-07
+("oke" untuk menutup S1). Satu target sempit; stop setelah handoff.
+Pemicu: batch temuan Re-review 2 atas snapshot siklus 3.
+Berlaku di atas seksi sebelumnya; yang tidak disebut tetap sama.
+Temuan: seksi "Re-review 2" di docs/plans/crates-phase2/echo-review-amend1.md.
+
+Keputusan owner (2026-12-07): pemilik type `framework` = opsi (ii), module
+types-only terpisah di atas module axiom. Tulis berlabel diputuskan; opsi (i)
+jadi alternatif yang ditolak. Nama module tengah dan module atas MASIH
+TERBUKA; jangan mengarang nama, pakai penanda "name pending" seperti
+sebelumnya.
+
+Yang berubah:
+1. S1 (wajib): tulis tepi manifest tiap langkah migrasi untuk dalil dan
+   module axiom, dan kapan tepi ke root dilepas. Arah yang disetujui
+   controller: manifest ditulis untuk empat module konten di langkah 1 dan
+   tetap menunjuk ke root; dalil mendapat manifest di langkah 2 bersamaan
+   dengan schema block-nya (tanpa dependensi, jadi tidak pernah ada tepi
+   dalil ke root); module axiom mendapat manifest di langkah 1 dengan tepi
+   ke root, dan di langkah 4 tepi itu dilepas ketika type `axiom` pindah ke
+   dia, diganti tepi ke dalil dan module tengah, bersamaan dengan root
+   menambahkannya sebagai dependency. Kalau menurut pembacaan lo atas aturan
+   dokumen arah ini masih meninggalkan siklus atau schema block hilang di
+   suatu langkah, tulis apa adanya sebagai temuan di report; jangan
+   dipaksakan. Batasi kalimat "written once" ke empat module konten.
+2. N1: hadith axiom = 2 file, 4 baris import.
+3. N2: batasi klaim soal saudara di step 4 agar tidak bertentangan dengan
+   kalimat di sebelahnya.
+4. N3: pada butir "Decided inputs" soal manifest per module, tulis
+   eksplisit bahwa itu input dari arah crate yang sudah diputuskan sebelum
+   arc ini, sedangkan bentuk manifest-nya (decision 1) masih proposal.
+5. Perbarui report lo (seksi Delta 5) dan ulang self-check.
+
+Verifikasi tambahan:
+- implementer: self-check ulang.
+- controller: cek langkah migrasi, lalu Echo baru. Setelah verdict dilaporkan
+  ke owner.
+
+## Delta 6 (2026-12-07) - koreksi controller atas arah Delta 5
+Siklus: klarifikasi dalam siklus yang sedang berjalan (bukan siklus baru).
+Pemicu: jendela dalil yang lo laporkan jujur di Delta 5. Itu kekurangan arah
+aku sendiri, bukan kesalahan lo.
+Berlaku di atas Delta 5.
+
+Yang berubah (satu butir, teks saja):
+1. Hapus jendela "dalil belum tercakup module mana pun" dengan pola yang sama
+   seperti langkah 4: manifest dalil ditulis di langkah 1 dengan tepi ke root
+   (karena dalil belum punya schema block di titik itu). Di langkah 2,
+   ketika `revelation` + `audit_note` pindah ke dalil, dua manifest diedit
+   atomik: dalil melepas tepi ke root, dan root menambah dalil. Tulis
+   kenapa atomik: menahan tepi lama membentuk siklus, melepasnya lebih dulu
+   membuat deklarasi lima type root gagal V13 karena `revelation` sudah
+   pindah.
+2. Perbarui paragraf "Manifest edges follow the controller's direction",
+   langkah 1 dan 2, dan paragraf "Checked against the written rules" di
+   inventaris, serta bagian dokumen desain yang menyebut jendela itu.
+3. Perbarui report lo (seksi Delta 6) dan ulang self-check.
+
+Verifikasi tambahan: implementer self-check; controller cek langkah 1-2 lalu
+Echo baru.
+
+## Delta 7 (2026-12-07) - temuan Re-review 3
+Siklus: klarifikasi dalam siklus berjalan (target sama: urutan migrasi yang
+konsisten dengan aturan dokumen sendiri di tiap langkah).
+Pemicu: batch temuan Re-review 3.
+Berlaku di atas Delta 6.
+Temuan: seksi "Re-review 3" di docs/plans/crates-phase2/echo-review-amend1.md.
+
+Yang berubah:
+1. T1 (wajib): di langkah 1, manifest membawa tepi entity-level yang memang
+   ada di konten hari ini, selain tepi ke root: axiom module ke dalil;
+   divine-alignment, human-os, universal-inversion ke dalil dan axiom module;
+   riya-checker ke axiom module saja. Verifikasi sendiri tepi itu dari
+   import dan bare ref di master-codex sebelum menulis. Tulis untuk langkah
+   2-4 tepi mana yang bertahan dan mana yang dilepas, dan cek tidak ada
+   siklus di tiap langkah. Paragraf "Checked against the written rules"
+   wajib mencakup resolusi nama (import target dan bare ref) di tiap
+   langkah, bukan hanya type, schema block, dan siklus.
+2. Pertanyaan yang dicatat Echo: tulis di inventaris di mana module root
+   sementara itu hidup di disk. Arah controller: module = direktori
+   top-level, jadi module root tinggal di direktori top-level sendiri
+   (nama menunggu keputusan owner, tulis `<top-module>/`), dengan
+   `schema.vdl` di dalamnya. Workspace root sendiri bukan module. Discovery
+   module tidak menelusuri direktori module lain.
+3. M1 sampai M4: koreksi satu baris per butir.
+4. Perbarui report lo (seksi Delta 7) dan ulang self-check.
+
+Verifikasi tambahan: implementer self-check; controller cek langkah 1-4 dan
+tepi entity, lalu Echo baru.

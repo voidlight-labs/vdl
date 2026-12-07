@@ -1,11 +1,12 @@
 # Crates Phase 2: Design Decision Record
 
-**Status:** proposal, with two owner-approved exceptions: the amendment
-direction A-D of 2026-12-06 (Decided inputs, section 4) and the layered
+**Status:** proposal, with three owner-approved exceptions: the amendment
+direction A-D of 2026-12-06 (Decided inputs, section 4), the layered
 type-ownership decision of the same day (Decided inputs, content convention
-section) are decided and binding for this record. Every other section still
-presents options and a recommendation, and those decisions belong to the
-owner.
+section), and the framework owner decision of 2026-12-07 (option ii,
+content convention section). These are decided and binding for this record.
+Every other section still presents options and a recommendation, and those
+decisions belong to the owner.
 **Date:** 2026-12-06
 **Basis:** plan `docs/plans/crates-phase2/plan.md`; compiler state at
 `feature/rename-v3` commit `726a87b` (Arc 1 rename v3, referenced as
@@ -25,10 +26,10 @@ existing validator, and build targets owned at the level that makes sense.
 This record works through the six decision points from the plan, each with
 named options, trade-offs in both directions, a recommendation justified on
 three tiers (performance, maintainability, context fit), and open questions.
-The resolution direction (amendment A-D, owner-approved 2026-12-06) and the
-layered type-ownership decision of the same day are recorded as decided in
-Decided inputs, section 4, and the content convention; everything else
-stays proposal. The record closes with the content convention for type
+The resolution direction (amendment A-D, owner-approved 2026-12-06), the
+layered type-ownership decision of the same day, and the framework-owner
+decision of 2026-12-07 are recorded as decided in Decided inputs, section
+4, and the content convention; everything else stays proposal. The record closes with the content convention for type
 ownership, the list of decisions requested from the owner, and the impact
 on the next arc.
 
@@ -56,26 +57,28 @@ on the next arc.
   content-standard decisions, not compiler rules. This amendment refines the
   crate direction below: ordered loading replaces the two-phase wording that
   the vault input carries; that wording stays as history.
-- **Type ownership across content modules (owner decision, 2026-12-06):**
-  layered split: dalil owns `revelation` and `audit_note`; a middle module
-  owns `artifact`, `synthesis`, `analogy`; the axiom module owns type
-  `axiom`; `framework` gets one owner, with two candidates recorded in the
-  content convention section (decision open). Owner clarification the same
-  day: human-os is meant to be axiom-based; its missing `based_on` is a
-  content follow-up, not a design cost. Recorded here because it fixes the
-  dependency edges the compiler machinery will face; the compiler stays
-  domain-agnostic.
+- **Type ownership across content modules (owner decisions, 2026-12-06 and
+  2026-12-07):** layered split: dalil owns `revelation` and `audit_note`; a
+  middle module owns `artifact`, `synthesis`, `analogy`; the axiom module
+  owns type `axiom`; and type `framework` is owned by a separate types-only
+  module above the axiom module (option ii; the middle and top module names
+  stay open). Owner clarification 2026-12-06: human-os is meant to be
+  axiom-based; its missing `based_on` is a content follow-up, not a design
+  cost. Recorded here because it fixes the dependency edges the compiler
+  machinery will face; the compiler stays domain-agnostic.
 - **Concept definition of `framework` (owner input, approved 2026-12-06):**
   a framework is one unified body of inquiry forming a single core idea
   (for example the Divine Alignment Framework), composed of separate
   inquiries that merge into it. Consequences that follow: axioms are
   inquiries; the framework is the unity layer above the inquiries;
   `framework.includes` holds artifacts and `framework.based_on` holds
-  axioms exactly per that definition. It does not decide the framework
-  type's owner or the middle and top module names; those stay open
-  (content convention section).
-- Modules are crate-like: a manifest per module is the home of governance
-  metadata; the ID namespace is a public API contract; rename = major bump;
+  axioms exactly per that definition. It does not decide the middle and
+  top module names; those stay open. The framework owner's choice followed
+  it on 2026-12-07 (option ii, content convention section).
+- Modules are crate-like (decided direction, recorded before this arc): a
+  manifest per module is the home of governance metadata as a direction,
+  while the manifest's concrete shape is decision 1 and stays a proposal;
+  the ID namespace is a public API contract; rename = major bump;
   non-canonical modules cannot become dependencies
   (vault `F:\voidlight-codex\labs\projects\vdl\memory\crates-modules-phase2.md`).
 - Module standard: a module is a top-level directory owning its entities, its
@@ -451,23 +454,25 @@ Steps, each with its failure behavior:
 4. **Assemble, then validate the full workspace once.** The union of all
    validated modules is the workspace model; provenance is the file, line,
    and column every AST node already carries, so each diagnostic points
-   into the module that owns it. The per-module closures of step 3 never
-   contain two sibling modules, so two whole-workspace rules get one extra
-   validation pass over the full union here: A.3, two modules declaring the
-   same type, reported through V3 with the first declaration's location in
-   the message, so the error names both modules; and V2 across siblings,
-   the same entity ID declared by two modules that do not depend on each
-   other. Two qualifications, stated as code facts: siblings that share a
-   closure (some third module depends on both) already meet V2 inside that
-   closure during step 3, so the union pass only covers the pairs that
-   never share one; and the first-location promise is a future code change,
+   into the module that owns it. A whole-workspace rule pair gets one extra
+   validation pass over the full union here. A closure can contain two
+   sibling modules, because the validating module may depend on both. V2
+   between such siblings, and V3 for a type that two modules of one
+   closure both declare, are already checked inside that closure during
+   step 3. The union pass therefore covers only what the closures never
+   see: A.3 for type declarations made by two modules that never share a
+   closure, reported through V3 with the first declaration's location in
+   the message, so the error names both modules; and V2 across sibling
+   pairs that never share a closure, the same entity ID declared by two
+   modules that do not depend on each other. Two qualifications, stated as
+   code facts: the first-location promise is a future code change,
    because today's V3 message carries only the second declaration's
    location (`src/validator/schema.rs:166-171`), unlike V2 which already
-   names the first declaration. Failure at this pass is a workspace-level
-   error reported after all per-module walks succeeded. Rejected
-   alternative, recorded: loading every module and validating once over the
-   full union would make the topological order pointless and lose the
-   attribution of a failure to the module that caused it.
+   names the first declaration; and this pass runs only after all
+   per-module walks succeeded, so its failures are workspace-level.
+   Rejected alternative, recorded: loading every module and validating
+   once over the full union would make the topological order pointless
+   and lose the attribution of a failure to the module that caused it.
 5. **Plan and write.** All build targets (decision 5) plan their
    destinations and render in memory before anything is written (F8); a
    failure in any step above leaves existing output untouched.
@@ -709,7 +714,7 @@ version = "0.3.0"
 namespace = "tazkiyah.journal"
 
 [dependencies]
-framework-owner = "1.0"  # types-only module owning `framework` (recommendation; name and decision pending with the owner)
+framework-owner = "1.0"  # decided framework owner: a separate types-only module (2026-12-07); name pending
 axiom = "1.2"            # exact match against the workspace module's version
 dalil = "1.0"            # owns revelation and audit_note (decided ownership)
 vocabulary = "1.0"       # middle module owning artifact, synthesis, analogy (name pending)
@@ -855,22 +860,23 @@ The decided ownership:
 - `dalil` owns `revelation` and `audit_note` (base layer).
 - A middle module owns `artifact`, `synthesis`, and `analogy`.
 - The axiom module owns type `axiom`.
-- `framework` gets exactly one owner (A.3); the two candidates below stay
-  open for the owner.
+- `framework` is owned by a separate types-only module above the axiom
+  module (owner decision 2026-12-07, option ii); the top module's name
+  stays open (name pending), as does the middle module's.
 
 **Owner-approved concept definition (2026-12-06):** a framework is one
 unified body of inquiry forming a single core idea (for example the Divine
 Alignment Framework), composed of separate inquiries that merge into it.
 Axioms are inquiries; the framework is the unity layer above the inquiries;
 `framework.includes` holds artifacts and `framework.based_on` holds axioms
-exactly per that definition. The definition hints that the framework type
-belongs at the top layer, which colors the framework-owner options below
-without deciding them.
+exactly per that definition. The definition points at the top layer; the
+owner's 2026-12-07 decision (option ii) put the framework owner there.
 
 Consequences, stated as paid:
 
 - Validation order follows the type graph: dalil first, then the middle
-  module, then the axiom module (or whoever owns `framework`).
+  module, then the axiom module, then the framework owner (the separate
+  types-only module, decided 2026-12-07).
 - Every content module (divine-alignment, human-os, riya-checker,
   universal-inversion) depends on the framework owner, the axiom module,
   dalil, and the middle module, in that order, for type declarations alone;
@@ -885,9 +891,9 @@ Consequences, stated as paid:
 - Every module manifest must declare the type dependencies it needs, and
   the portability test (A.4) uses exactly that same declared set.
 - Content migration peels today's root `schema.vdl` down to exactly one
-  owner per type (three or four schema blocks at the end); the
-  peel-from-the-root order with each step's manifest edges is recorded in
-  the schema inventory
+  owner per type (four schema blocks at the end: dalil, middle, axiom,
+  framework owner); the peel-from-the-root order with each step's manifest
+  edges is recorded in the schema inventory
   (`docs/plans/crates-phase2/schema-inventory.md`), and its
   green-at-every-step claim is reasoning from the written rules, untested
   until the amendment-era compiler exists.
@@ -903,32 +909,18 @@ would have kept inter-module edges to entity references only, but the owner
 chose the layered split for finer ownership (dalil carries its own two
 types; the middle vocabulary is separable from framework).
 
-**Open for the owner: who owns `framework`.** The type references `axiom`,
-`revelation`, and `artifact`, so its owner sits above all three:
-
-- **Option (i): the axiom module owns type `framework`.** Gains: no new
-  module, and framework modules carry one fewer type dependency. It pays
-  for mixing layers: framework modules would then depend on module axiom,
-  so a major bump of that active content module reaches every framework
-  module, including human-os and riya-checker, which reference no axiom
-  entity at all. Against the owner's definition, `framework` is the unity
-  layer above the inquiries, so housing it inside one inquiry's module
-  sits the unity under a part; that is a hint from the definition, not a
-  decision.
-- **Option (ii): a separate types-only module above the axiom module.**
-  Gains: clean layering (dalil, middle, axiom, framework owner), and
-  framework modules depend on the types-only owner, so axiom content churn
-  reaches them only through that module's own surface, which is just the
-  `framework` type; amendment A.1 makes a types-only module legal and
-  cheap. It pays for one more module to name and govern, and for framework
-  modules carrying four type dependencies.
-
-**Recommendation: option (ii)**, because the two layers change at different
-speeds: `framework` is the most stable declaration in the schema, while the
-axiom module holds the most actively edited content, and separating the
-owners keeps a content-level major in module axiom from reaching framework
-modules that never reference an axiom entity. The decision remains the
-owner's.
+**Owner decision (2026-12-07): option (ii).** A separate types-only module
+above the axiom module owns type `framework`. Option (i) is recorded as the
+rejected alternative: fusing `framework` into the axiom module's existing
+schema block (a module holds at most one schema block, so it would have
+been an edit of that block) would have saved a module, but it would have
+mixed layers: framework modules would have depended on module axiom, so a
+major bump of that active content module would have reached every framework
+module, including human-os and riya-checker, which reference no axiom
+entity at all. The owner's concept definition points the same way: the
+framework is the unity layer above the inquiries, so housing it inside one
+inquiry's module sits the unity under a part. The middle module's and the
+top module's names stay open (name pending).
 
 ## Decisions requested from the owner
 
@@ -966,10 +958,9 @@ definition of canonical, and the lockfile.
    version sourcing is decided) and the `tazkiyah-journal` example as the
    intended consumer shape? (Recommendation: yes; section 6, Option A.)
 7. Content convention (recorded in the master-codex content standard, not
-   in the compiler): layered type ownership is decided; still open with the
-   owner: the middle module's name, the top module's name under option
-   (ii), who owns type `framework` (two options with a recommendation in
-   the content convention section), and the dead-surface calls, per
+   in the compiler): layered type ownership and the framework owner
+   (option ii) are decided; still open with the owner: the middle module's
+   and the top module's names, and the dead-surface calls, per
    `docs/plans/crates-phase2/schema-inventory.md`.
 
 ## Impact on the next arc
@@ -993,13 +984,14 @@ definition of canonical, and the lockfile.
 - Build target migration (decision 5) eventually moves master-codex
   `vdl.toml` targets into module manifests; master-codex itself stays out of
   compiler-arc scope.
-- Layered type ownership is decided; the middle module's name, the top
-  module's name under option (ii), and the `framework` owner remain owner
-  decisions recorded in the master-codex content standard (content
-  convention section); the compiler consumes whatever the content decides
-  without naming it. The peel-from-the-root migration order is in the
-  schema inventory; its green-at-every-step claim is reasoning from the
-  written rules, untested until the amendment-era compiler exists.
+- Layered type ownership and the framework owner (option ii, a separate
+  types-only module) are decided; the middle module's and the top module's
+  names remain owner decisions recorded in the master-codex content
+  standard (content convention section); the compiler consumes whatever
+  the content decides without naming it. The peel-from-the-root migration
+  order is in the schema inventory; its green-at-every-step claim is
+  reasoning from the written rules, untested until the amendment-era
+  compiler exists.
 - Content follow-up in master-codex, outside compiler scope: human-os does
   not supply `based_on` yet; the owner confirmed it should be axiom-based,
   and the fix goes through the content standard.

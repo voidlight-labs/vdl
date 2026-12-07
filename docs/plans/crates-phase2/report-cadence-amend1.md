@@ -348,3 +348,189 @@ dilaporkan, arc berikut menunggu keputusan controller/owner.
 Verdict: UNVERIFIED, bukan PASS; cek controller (urutan migrasi + contoh)
 dan Echo baru belum berjalan. Siklus 3/3 habis; lanjut menunggu keputusan
 controller/owner di luar siklus ini.
+
+## Delta 5 (2026-12-07): Re-review 2 (S1, N1-N3) + keputusan owner pemilik framework
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: satu target sempit sesuai Delta 5 dikerjakan penuh; cek implementer
+(self-check ulang; verifikasi N1 dengan grep sendiri) hijau. Concern:
+verifikasi controller (cek langkah migrasi, lalu Echo baru) belum berjalan.
+Koordinasi: Arc 2 tercatat di commit `7c91d9f` pada branch yang sama;
+perubahan siklus ini adalah working tree modification di atas commit itu
+(docs/crates-phase2-design.md dan schema-inventory.md); tidak ada operasi
+git pengubah state dari implementer (git status/log read-only saja).
+
+| SHA | perubahan | file | test/evidence |
+|-----|-----------|------|---------------|
+| N/A | Keputusan owner 2026-12-07 ditulis berlabel diputuskan: pemilik type `framework` = opsi (ii), module types-only terpisah di atas module axiom; opsi (i) dicatat sebagai alternatif yang ditolak dengan alasannya; nama module tengah dan atas tetap open (name pending), tidak dikarang | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (Status, Decided inputs, definisi owner bullet, konvensi konten, Decisions requested 7, Impact); C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md (tabel lapisan, keputusan opsi, graf, Open questions) | Grep sisa "two candidates" / "Open with the owner" / "this inventory's recommendation" = 0; sisa "option (i)" hanya tiga tempat sebagai alternatif ditolak |
+| N/A | S1: tepi manifest per langkah ditulis eksplisit mengikuti arah controller: empat manifest konten ditulis langkah 1 dan tetap menunjuk root sepanjang migrasi ("written once" kini dibatasi ke empat module konten); dalil mendapat manifest di langkah 2 bersamaan schema block-nya, tanpa dependensi, sehingga tepi dalil ke root tidak pernah terbentuk; module axiom mendapat manifest di langkah 1 dengan tepi ke root, dan langkah 4 melepas tepi itu bersamaan root menambah axiom module sebagai dependency; langkah 4 ditulis atomik dua manifest dengan alasan kegagalannya masing-masing (siklus bila tepi lama tertahan; V13 merah di root bila tepi dilepas lebih dulu) | schema-inventory.md (seksi konsekuensi (b), butir migrasi) | Pembacaan aturan dokumen per langkah tertulis di inventaris: tujuh type dideklarasikan tepat sekali tiap akhir langkah; tiap closure punya minimal satu schema block; tak ada tepi manifest ke atas; satu jendela migrasi dinyatakan apa adanya (antara langkah 1 dan 2 file dalil belum tercakup module mana pun sehingga tidak tervalidasi) |
+| N/A | N1: hadith axiom dikoreksi menjadi 2 file, 4 baris import | schema-inventory.md (Method) | Verifikasi sendiri: `grep -rl soul.revelation.hadith axiom` mengembalikan niyyah-titik-kasb.vdl dan niyyah-titik-kasb.passages.vdl, total 2 |
+| N/A | N2: klaim step 4 diperbaiki agar tidak bertentangan: closure memang bisa memuat dua module saudara (module yang divalidasi depend ke keduanya), V2 di antara mereka sudah diperiksa di closure itu pada step 3, dan pass union hanya menutup pasangan saudara yang tidak pernah satu closure | design (seksi 4 step 4) | Redaksi baru di dokumen; tanpa klaim "closures never contain two sibling modules" |
+| N/A | N3: bullet Decided inputs dari vault dibatasi: arah crate "manifest per module sebagai home metadata governance" adalah input yang diputuskan sebelum arc ini, sedangkan bentuk manifest-nya (decision 1) tetap proposal | design (Decided inputs) | Redaksi baru di dokumen |
+
+### Status temuan Re-review 2
+
+| # | Status | Bukti |
+|---|--------|-------|
+| S1 | Tertutup | Tepi manifest dalil (langkah 2, tanpa dependensi) dan axiom module (langkah 1 tepi root; langkah 4 dilepas, diganti dalil + tengah, atomik dengan root menambah axiom); "written once" dibatasi empat module konten |
+| N1 | Tertutup | 2 file, 4 baris import (verifikasi grep sendiri) |
+| N2 | Tertutup | Step 4 dirumuskan ulang; tidak ada lagi kontradiksi satu paragraf |
+| N3 | Tertutup | Bullet vault: arah decided, bentuk manifest proposal (decision 1) |
+
+### Hasil pembacaan aturan migrasi (diminta Delta 5, ditulis apa adanya)
+
+Dengan arah controller, pembacaan saya atas aturan yang ditulis TIDAK
+menyisakan siklus dan TIDAK meninggalkan closure tanpa schema block di
+langkah mana pun. Dua hal yang tidak bisa saya paksa bersih-bersih, ditulis
+di dokumen dan di sini: (1) jendela antara langkah 1 dan 2, folder dalil
+belum punya manifest sehingga filenya tidak tercakup validasi module mana
+pun di jendela itu; (2) langkah 4 hanya aman sebagai satu langkah atomik
+dua manifest, dan alasannya ditulis di dokumen (siklus bila tepi lama
+tertahan; V13 merah di root bila tepi dilepas lebih dulu). Klaim hijau
+tiap langkah tetap berstatus penalaran atas aturan yang ditulis, belum
+teruji sampai compiler era module ada.
+
+### Self-check ulang
+
+- Em dash (U+2014): 0 di design, inventory, report.
+- "uncommitted": 0 di design dan inventory (hit di report adalah kutipan
+  bukti grep seksi sebelumnya).
+- "deferred"/"deferral": 0 di design dan inventory.
+- Label keputusan: A-D, kepemilikan berlapis (2026-12-06), framework owner
+  opsi (ii) (2026-12-07) berlabel diputuskan; sisanya tetap pertanyaan
+  (nama tengah + atas, dead surface, duplikasi passages revelation,
+  direct-declaration strictness, warning dependency tak terpakai,
+  canonical, lockfile, bentuk manifest decision 1).
+- git status: `M docs/crates-phase2-design.md`,
+  `M docs/plans/crates-phase2/schema-inventory.md`,
+  `M docs/plans/crates-phase2/brief-cadence-amend1.md` (brief milik
+  controller, tidak disentuh implementer), di atas commit `7c91d9f`.
+
+### Pertanyaan owner (tetap terbuka)
+
+1. Nama module tengah (artifact, synthesis, analogy) dan nama module atas
+   (pemilik framework).
+2. Dead surface (`revelation.notes`, lengan compose `framework`) dan
+   duplikasi passages revelation lokal vs cite dalil (standar konten).
+3. Tindak lanjut konten terkonfirmasi: human-os belum menyuplai `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller (langkah migrasi) dan Echo
+baru belum berjalan. Dispatch ini berhenti di handoff sesuai Delta 5.
+
+## Delta 6 (2026-12-07): koreksi controller atas arah Delta 5 (tukar atomik untuk dalil)
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: satu butir teks dikerjakan penuh; self-check hijau. Concern: cek
+controller atas langkah 1-2 dan Echo baru belum berjalan. Klarifikasi ini
+adalah bagian dari siklus yang sedang berjalan (bukan siklus baru); stop di
+handoff.
+
+| SHA | perubahan | file | test/evidence |
+|-----|-----------|------|---------------|
+| N/A | Jendela "dalil belum tercakup module mana pun" dihapus dengan pola tukar atomik yang sama seperti langkah 4: manifest dalil kini ditulis di langkah 1 dengan tepi ke root (dalil belum punya schema block sendiri, jadi entity-nya butuh type root di closure untuk lolos V1); langkah 2 mengedit dua manifest sekaligus secara atomik (dalil melepas tepi ke root dan tanpa dependensi; root menambah dalil) dengan alasan kegagalannya masing-masing: menahan tepi lama membentuk siklus, melepas lebih dulu membuat lima deklarasi root gagal V13 karena revelation dan audit_note sudah pindah; paragraf manifest edges, langkah 1, langkah 2, dan paragraf "Checked against the written rules" diperbarui (pemeriksaan kini menyebut edit atomik langkah 2 dan 4 serta tanpa jendela tidak tervalidasi) | C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md (seksi konsekuensi (b), butir migrasi) | Pembacaan aturan per langkah tertulis di dokumen; grep "window"/"jendela" di dokumen kerja kini 0 hit |
+
+### Status temuan
+
+| # | Status | Bukti |
+|---|--------|-------|
+| Jendela dalil (laporan jujur Delta 5) | Tertutup oleh koreksi controller | Manifest dalil sejak langkah 1 (tepi ke root); langkah 2 tukar atomik; paragraf "Checked" kini menyatakan tidak ada jendela tidak tervalidasi |
+| Dokumen desain | Tidak perlu diubah | Grep "window"/"jendela" di docs/crates-phase2-design.md: tidak ada penyebutan jendela; desain hanya merujuk inventaris untuk urutan migrasi |
+
+### Self-check ulang
+
+- Em dash (U+2014): 0 di design, inventory, report.
+- "uncommitted": 0 di design dan inventory; "deferred"/"deferral": 0 di
+  design dan inventory.
+- Grep "window"/"jendela": 0 hit di dokumen kerja (desain tidak pernah
+  menyebut jendela; inventaris kini menyatakan tidak ada jendela).
+- git status: `M docs/crates-phase2-design.md` (dari Delta 5, belum ada
+  perubahan tambahan di siklus ini),
+  `M docs/plans/crates-phase2/schema-inventory.md` (Delta 5 + Delta 6),
+  `M docs/plans/crates-phase2/report-cadence-amend1.md` (seksi baru),
+  `M docs/plans/crates-phase2/brief-cadence-amend1.md` (milik controller,
+  tidak disentuh implementer); di atas commit `7c91d9f`; tanpa operasi git
+  pengubah state dari implementer.
+
+### Pertanyaan owner (tetap terbuka, tidak berubah dari Delta 5)
+
+1. Nama module tengah (artifact, synthesis, analogy) dan nama module atas
+   (pemilik framework).
+2. Dead surface (`revelation.notes`, lengan compose `framework`) dan
+   duplikasi passages revelation lokal vs cite dalil (standar konten).
+3. Tindak lanjut konten terkonfirmasi: human-os belum menyuplai `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller atas langkah 1-2 dan Echo
+baru belum berjalan. Handoff.
+
+## Delta 7 (2026-12-07): Re-review 3 (T1 + M1-M4), tepi entity-level dan resolusi nama di migrasi
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: seluruh butir Delta 7 dikerjakan; cek implementer (self-check ulang;
+verifikasi ulang tepi entity dari grep master-codex 2026-12-07) hijau.
+Concern: verifikasi controller (cek langkah 1-4 dan tepi entity, lalu Echo
+baru) belum berjalan. Koordinasi: working tree di atas `7c91d9f`; file
+`brief-cadence-amend1.md`, `brief-echo-amend1.md`, dan
+`echo-review-amend1.md` yang tercatat modified milik controller/Echo, tidak
+disentuh implementer; tanpa operasi git pengubah state dari implementer.
+
+| SHA | perubahan | file | test/evidence |
+|-----|-----------|------|---------------|
+| N/A | T1: tepi entity-level ditulis di langkah 1 selain tepi ke root, diverifikasi ulang dari import dan bare ref: axiom module ke dalil (import `soul.revelation.*` di 17 file), divine-alignment ke dalil + axiom module (61 file; based_on/opening_axioms [axiom-zero]), human-os ke dalil (5 file), universal-inversion ke dalil + axiom module (8 file; based_on), riya-checker ke axiom module saja (based_on; 0 import revelation); langkah 2-4 menyatakan tepi mana bertahan (semua tepi entity dari langkah 1 bertahan sampai akhir: revelation resolve di dalil sejak langkah 2, axiom-zero di axiom module sejak langkah 4); pemeriksaan tiap langkah menegaskan tidak ada siklus di tiap langkah | C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md (paragraf manifest edges, langkah 1-4) | Verifikasi sendiri 2026-12-07: `grep -rl soul.revelation <module>` = axiom 17, divine-alignment 61, human-os 5, riya-checker 0, universal-inversion 8; `grep -rn "based_on \[\|opening_axioms \["` = DA (keduanya), riya-checker, universal-inversion |
+| N/A | T1 lanjutan: paragraf "Checked against the written rules" kini mencakup resolusi nama di tiap langkah, bukan hanya type, schema block, dan siklus: import target dan bare ref resolve di closure tiap module tiap langkah (loader.rs:209-211 import tidak ditemukan; :239 bare ref tanpa kandidat), langkah 1 resolve revelation via tepi dalil dan axiom-zero via tepi axiom, langkah 2 dan 4 menjaga resolusi saat entity pindah karena tepi entity bertahan | schema-inventory.md (paragraf Checked) | Pemetaan per langkah tertulis di dokumen; jalur error loader dikutip dari file yang dibaca sendiri |
+| N/A | Pertanyaan Echo dijawab sesuai arah controller: lokasi module root sementara di disk = direktori top-level sendiri `<top-module>/` (nama menunggu keputusan owner) dengan schema.vdl di dalamnya; workspace root sendiri bukan module; discovery module tidak menelusuri direktori module lain | schema-inventory.md (paragraf baru setelah langkah 5) | Redaksi arah controller di Delta 7 butir 2 |
+| N/A | M1: komentar manifest contoh jadi "decided framework owner: a separate types-only module (2026-12-07); name pending"; M2: kalimat definisi owner tidak lagi merujuk opsi yang dihapus (kini: definisi menunjuk lapisan atas, keputusan 2026-12-07 menaruh pemilik di sana); M3: klaim pass union dibatasi (V2 antar saudara dan V3 untuk type yang dideklarasikan dua module SATU closure sudah diperiksa di step 3; pass union hanya menutup pasangan yang tidak pernah satu closure); M4: "three or four schema blocks" jadi "four schema blocks (dalil, middle, axiom, framework owner)" dan Summary selaras Status (tiga keputusan owner) | design (contoh manifest, konvensi konten, step 4, Impact, Summary) | Grep sisa frasa lama = 0 |
+
+### Status temuan Re-review 3
+
+| # | Status | Bukti |
+|---|--------|-------|
+| T1 | Tertutup | Tepi entity-level di langkah 1 dengan angka hasil verifikasi ulang; langkah 2-4 menyatakan tepi bertahan; tidak ada siklus di tiap langkah; pemeriksaan resolusi nama masuk paragraf Checked dengan jalur error loader |
+| M1 | Tertutup | Komentar manifest: decided ownership, name pending |
+| M2 | Tertutup | Kalimat definisi menunjuk keputusan 2026-12-07, bukan opsi yang dihapus |
+| M3 | Tertutup | Klaim pass union dibatasi ke pasangan yang tidak pernah satu closure (termasuk A.3) |
+| M4 | Tertutup | "four schema blocks" + Summary selaras dengan Status (tiga keputusan owner) |
+
+### Catatan analisis (ditulis apa adanya)
+
+- Semua tepi entity-level dari langkah 1 bertahan sampai akhir migrasi;
+  tepi yang berubah antar langkah hanya tepi type-level (dalil langkah 2,
+  tengah langkah 3, axiom langkah 4). Tidak ada langkah yang melepas tepi
+  entity.
+- Cek siklus per langkah: tepi entity selalu menunjuk ke dalil atau axiom
+  module (tidak ada yang menunjuk ke konten atau root), tepi type root
+  menunjuk ke dalil/tengah/axiom setelah masing-masing langkah, dan dua
+  tukaran atomik (langkah 2 dan 4) mencegah siklus sementara. Penalaran
+  atas aturan yang ditulis, belum teruji sampai compiler era module ada.
+
+### Self-check ulang
+
+- Em dash (U+2014): 0 di design, inventory, report.
+- "uncommitted": 0 di design dan inventory; "deferred"/"deferral": 0 di
+  design dan inventory.
+- Frasa lama diperiksa dan nol: "recommendation; name and decision
+  pending", "colors the framework-owner options", "what the closures never
+  see", "three or four schema blocks".
+- git status: `M docs/crates-phase2-design.md`,
+  `M docs/plans/crates-phase2/schema-inventory.md`,
+  `M docs/plans/crates-phase2/report-cadence-amend1.md` (milik arc ini),
+  plus `M brief-cadence-amend1.md`, `M brief-echo-amend1.md`,
+  `M echo-review-amend1.md` (milik controller/Echo, tidak disentuh
+  implementer); di atas commit `7c91d9f`; tanpa operasi git pengubah state
+  dari implementer.
+
+### Pertanyaan owner (tetap terbuka, tidak berubah)
+
+1. Nama module tengah (artifact, synthesis, analogy) dan nama module atas
+   (pemilik framework, direktori `<top-module>/`).
+2. Dead surface (`revelation.notes`, lengan compose `framework`) dan
+   duplikasi passages revelation lokal vs cite dalil (standar konten).
+3. Tindak lanjut konten terkonfirmasi: human-os belum menyuplai `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller atas langkah 1-4 dan tepi
+entity, lalu Echo baru, belum berjalan. Handoff.

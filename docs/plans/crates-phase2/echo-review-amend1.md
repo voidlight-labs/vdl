@@ -140,3 +140,80 @@ Hitungan type per langkah benar (7, 5, 2, 1); contoh consumer entity-only;
 definisi owner masuk tanpa menyatakan pemilik type; tidak ada label "decided"
 untuk proposal; klaim compiler cocok kode; semua angka inventaris cocok
 kecuali N1.
+
+## Re-review 3 (2026-12-07) - Delta 5 dan 6
+
+> Ditulis controller dari respons Echo keempat (reviewer fresh) apa adanya.
+
+**Status:** DONE_WITH_CONCERNS. **Gate verdict:** FAIL.
+Satu temuan Important (argumen) di urutan migrasi langkah 1-3, sisanya Minor.
+
+### Status temuan siklus 3
+
+S1 tertutup untuk schema block dan siklus; sisa di langkah 1-3 = T1. N1, N2,
+N3 tertutup.
+
+### Findings
+
+| # | Severity | file:line | Alasan |
+|---|---|---|---|
+| T1 | Important (argumen) | schema-inventory.md:268-318; design.md:417-429, 505 | Di langkah 1, closure axiom module dan empat module konten hanya dirinya sendiri ditambah root. Padahal konten hari ini: axiom module meng-import `soul.revelation.*`; divine-alignment, human-os, universal-inversion juga; `based_on [axiom-zero]` ada di divine-alignment, riya-checker, universal-inversion. Import tanpa target error di `loader.rs:209-211`; bare ref tanpa kandidat error di `loader.rs:239`. Manifest di langkah 1 hanya membawa tepi type-level ke root; tepi entity-level tidak dideklarasikan sampai langkah 4 dan hanya lewat transitivity root. Menurut step 3 dan tabel `design.md:505`, lima module gagal di loader pada langkah 1-3. Paragraf "Checked against the written rules" tidak memeriksa resolusi nama. Bukan regresi Delta 5-6; ada sejak urutan Delta 4. |
+| M1 | Minor | design.md:716 | Komentar contoh manifest menyatakan pemilik framework masih pending; sudah diputuskan. |
+| M2 | Minor | design.md:871-873 | Merujuk opsi yang sudah dihapus. |
+| M3 | Minor | design.md:461-463 | "what the closures never see: A.3, ..." hanya benar untuk V2 antar saudara. |
+| M4 | Minor | design.md:893-894; 29-32 | "three or four schema blocks" harusnya empat; Summary menyebut dua keputusan, Status tiga. |
+
+### Tidak bisa diverifikasi Echo
+
+Klaim hijau tiap langkah tetap penalaran. Pertanyaan terbuka: apakah module
+root boleh membungkus direktori module lain, karena module = direktori
+top-level dan discovery rekursif.
+
+### Perbaikan yang disarankan
+
+1. T1: di langkah 1 tulis juga tepi entity-level: axiom module ke dalil;
+   empat module konten ke dalil dan axiom module (riya-checker cukup axiom
+   module). Tidak ada siklus karena keduanya hanya menunjuk ke root. Tambah
+   resolusi nama ke paragraf "Checked against".
+2. M1, M2: komentar jadi "decided ownership; name pending"; ganti rujukan
+   ke opsi yang dihapus.
+3. M3, M4: batasi klaim ke V2 antar saudara; "four schema blocks";
+   selaraskan Summary dengan Status.
+
+## Re-review 4 (2026-12-07) - Delta 7
+
+> Ditulis controller dari respons Echo kelima (reviewer fresh) apa adanya.
+
+**Status:** DONE_WITH_CONCERNS. **Gate verdict:** PASS.
+Tidak ada temuan Critical atau Important. Empat Minor, dua di antaranya
+argumen.
+
+### Status temuan Re-review 3
+
+T1, M1, M2, M3, M4: semua tertutup.
+
+### Findings (Minor)
+
+| # | Severity | file:line | Alasan |
+|---|---|---|---|
+| U1 | Minor | schema-inventory.md:331-333 | "eight modules, one of them types-only". Module tengah juga types-only: `artifact`, `synthesis`, `analogy` tidak punya instance di direktori sendiri. Hasil akhir ada dua module types-only, bukan satu. |
+| U2 | Minor (argumen) | schema-inventory.md:321-326 vs design.md:414-415 | "discovery tidak menelusuri direktori module lain" dan "workspace root bukan module" hanya ada di inventaris. Step 3 desain menulis discovery rekursif tanpa henti di batas module. Ini aturan compiler yang belum ada di seksi 4 atau 1. |
+| U3 | Minor | schema-inventory.md:298-302 | Lokasi module tengah di disk tidak ditulis; langkah 1-3 menambah satu direktori top-level baru yang tidak dihitung klaim cakupan direktori. |
+| U4 | Minor | schema-inventory.md:338-339; design.md:429, 506, 795 | Error "imported target was not found" ada di `loader.rs:213-216`, bukan :209-212. |
+
+### Yang dinilai lolos
+
+- Urutan migrasi langkah 1-5 diperiksa terhadap keempat hal di tiap
+  langkah: kepemilikan type dan schema block, siklus manifest, resolusi nama
+  terhadap konten nyata, dan cakupan direktori. Tidak ada siklus di langkah
+  mana pun; setiap closure memuat semua yang dipakai anggotanya.
+- Tepi entity-level langkah 1 cocok dengan konten, termasuk human-os tanpa
+  tepi axiom module (nol kemunculan `axiom-zero` di `human-os/`).
+- Semua angka inventaris yang diulang cocok.
+- Hanya A-D, lapisan type, definisi `framework`, dan opsi (ii) yang berlabel
+  diputuskan; bentuk manifest tetap proposal; nama module tetap "name pending".
+
+### Tidak bisa diverifikasi
+
+Klaim hijau tiap langkah tetap penalaran; compiler era module belum ada.
+Delta 7 saja tidak bisa dipisah dari Delta 1-6 karena tidak ada commit antar.

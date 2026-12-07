@@ -200,23 +200,22 @@ vocabulary is separable from framework.
 | base | dalil module | `revelation`, `audit_note` |
 | middle | middle module (name: owner decision, open) | `artifact`, `synthesis`, `analogy` |
 | concept | axiom module | `axiom` |
-| top | exactly one owner, two candidates below (owner decision, open) | `framework` |
+| top | separate types-only module above the axiom module (owner decision 2026-12-07; name pending) | `framework` |
 
-**Open with the owner: who owns `framework`.** The type references `axiom`,
-`revelation`, and `artifact`, so its owner sits above all three layers:
+**Owner decision (2026-12-07): option (ii).** A separate types-only module
+above the axiom module owns `framework`; the top module's name stays open
+(name pending), as does the middle module's. Option (i) is recorded as the
+rejected alternative: fusing `framework` into the axiom module's existing
+schema block (a module holds at most one schema block, so it would have
+been an edit of that block) would have saved a module, but it would have
+mixed layers: a major bump of module axiom, active content, would have
+reached every framework module, including human-os and riya-checker, which
+reference no axiom entity. The owner's concept definition (a framework is
+the unity layer above separate inquiries) points the same way.
 
-| Option | Gains | Pays |
-|---|---|---|
-| (i) the axiom module owns `framework` (fused into the axiom module's existing schema block; a module holds at most one schema block, so this edits that block rather than adding a second) | no new module; framework modules carry one fewer type dependency | mixes layers: a major bump of module axiom, active content, reaches every framework module, including human-os and riya-checker, which reference no axiom entity |
-| (ii) a separate types-only module above the axiom module (this inventory's recommendation) | clean layering; framework modules depend on the types-only owner, so axiom content churn reaches them only through that module's surface, just the `framework` type; A.1 makes a types-only module legal and cheap | one more module to name and govern; framework modules carry four type dependencies |
-
-The owner's concept definition (a framework is the unity layer above
-separate inquiries) hints toward a separate top layer, which colors option
-(ii) favorably; recorded as a hint, not a decision.
-
-Implied module dependency graph under option (b), drawn with option (ii)
-for illustration (owner decision pending); edges read "declares dependency
-on", type-level edges included:
+Implied module dependency graph under the decided option (b) with the
+decided framework owner (option ii); edges read "declares dependency on",
+type-level edges included:
 
 ```
 dalil                (root: owns revelation + audit_note; depends on none)
@@ -229,7 +228,7 @@ riya-checker         -> framework owner, axiom module, dalil, middle
 universal-inversion  -> framework owner, axiom module, dalil, middle
 ```
 
-Acyclic once the framework owner is chosen: every edge points upward in the
+Acyclic with the framework owner chosen: every edge points upward in the
 type layering, and the entity-usage edges (axiom module, dalil) already fit
 it. The human-os edge to the axiom module is an expected edge, not yet
 present in today's content: the owner confirmed (2026-12-06) that human-os
@@ -257,34 +256,95 @@ Consequences of (b), stated as paid:
   exists; today's loader rejects two schema blocks (F1), so none of it can
   run against the current compiler. The green-at-every-step claim is
   reasoning from the written rules, untested until that compiler exists.
+  Manifest edges follow the controller's direction of 2026-12-07, as
+  corrected the same day: the four content manifests are written in step 1
+  and stay pointing at the root for the whole migration; dalil gets its
+  manifest in step 1 with an edge to the root, because it has no schema
+  block of its own yet, and step 2 removes that edge at the same moment
+  the root adds dalil as a dependency; the axiom module gets its manifest
+  in step 1 with an edge to the root, and step 4 removes that edge,
+  replacing it with edges to dalil and the middle module at the same
+  moment the root adds the axiom module as a dependency. The manifests
+  also carry the entity-level edges that exist in today's content,
+  verified 2026-12-07 by re-running the import and bare-reference greps of
+  the Method section: the axiom module depends on dalil
+  (`soul.revelation.*` imports in 17 files), divine-alignment depends on
+  dalil and the axiom module (61 revelation-import files;
+  `based_on`/`opening_axioms [axiom-zero]`), human-os depends on dalil
+  (5 files), universal-inversion depends on dalil and the axiom module
+  (8 files; `based_on [axiom-zero]`), and riya-checker depends on the
+  axiom module only (`based_on [axiom-zero]`; zero revelation imports).
   1. Turn the root into a temporary types-only module owning all seven
-     types, with a manifest (A.1); every content manifest declares a
-     dependency on it. No declaration moves.
-  2. Move `revelation` + `audit_note` into the dalil module's schema block
-     (they reference only each other); the root module now owns five types
-     (`framework`, `axiom`, `artifact`, `synthesis`, `analogy`) and its
-     manifest declares dalil.
+     types, with a manifest (A.1); write the four content manifests, each
+     declaring a dependency on the root plus the entity-level edges from
+     the list above; write the axiom module's manifest with a dependency
+     on the root and on dalil (its `soul.revelation.*` imports); write
+     dalil's manifest with a dependency on the root (dalil has no schema
+     block of its own yet, so its entities need the root's types in their
+     closure to pass V1). No declaration moves.
+  2. Move `revelation` + `audit_note` into a dalil schema block. This step
+     edits two manifests at once, atomically: dalil's manifest drops its
+     edge to the root and declares no dependencies (the two types reference
+     only each other, so dalil is self-contained), and the root's manifest
+     adds dalil. The root module now owns five types (`framework`, `axiom`,
+     `artifact`, `synthesis`, `analogy`). The entity-level edges into
+     dalil survive the move unchanged: the imported `soul.revelation.*`
+     targets now live in dalil, so they still resolve there. The
+     atomicity mirrors step 4 and is load-bearing: keeping the
+     dalil-to-root edge while the root declares dalil would form a cycle,
+     and dropping that edge before the root declares dalil would leave the
+     root's closure without `revelation`, failing its five remaining
+     declarations on V13 because `revelation` and `audit_note` have moved.
   3. Move `artifact` + `synthesis` + `analogy` into the middle module's
-     schema block (they reference only dalil's types and each other); the
-     root module now owns two types (`framework`, `axiom`) and its
-     manifest adds the middle module.
-  4. Move `axiom` into the axiom module's schema block; the root module now
-     owns one type (`framework`) and its manifest adds the axiom module.
-  5. The root module is exactly the framework owner. Under option (ii),
-     name it (owner decision pending) and the migration is done. Under
-     option (i), fuse `framework` into the axiom module's existing schema
-     block (one schema block per module), delete the root module, and
-     point the content manifests that referenced it at the axiom module;
-     the axiom module's manifest already declares dalil and the middle
-     module, so every closure stays complete.
-  Content manifests are written once (step 1) and stay pointing at the root
-  throughout: the root's declared dependencies keep every content closure
-  complete by transitivity. One final optional step exists only if direct
-  declaration becomes the rule (open question in the design doc): repoint
-  content manifests at the final type owners. Under option (ii) the
+     schema block, with the middle module's manifest declaring dalil (they
+     reference only dalil's types and each other); the root module now
+     owns two types (`framework`, `axiom`) and its manifest adds the
+     middle module. No entity-level edge changes in this step.
+  4. Move `axiom` into the axiom module's schema block. This step edits two
+     manifests at once, atomically: the axiom module's manifest drops its
+     type-level edge to the root and adds dalil + the middle module (its
+     entity-level edge to dalil stays), and the root's manifest adds the
+     axiom module. The root module now owns one type (`framework`). The
+     atomicity is load-bearing: keeping the axiom-to-root edge while the
+     root declares the axiom module would form a cycle, and dropping that
+     edge before the root declares the axiom module would leave the root's
+     closure without the `axiom` type, failing its `framework` declaration
+     on V13. Every entity-level edge from step 1 survives to the end:
+     revelation imports resolve in dalil from step 2 on, and
+     `axiom-zero` bare references resolve in the axiom module from this
+     step on.
+  5. The root module is exactly the framework owner (decided 2026-12-07:
+     option ii); name it (top module name, owner decision pending) and the
+     migration is done. The rejected option (i) would instead have fused
+     `framework` into the axiom module's existing schema block and deleted
+     the root module.
+  Where the temporary root module lives on disk (controller direction,
+  2026-12-07): a module is a top-level directory, so the root module lives
+  in its own top-level directory, written here as `<top-module>/` (name
+  pending with the owner), with `schema.vdl` inside it; the workspace root
+  itself is not a module, and module discovery does not descend into other
+  modules' directories.
+  The four content manifests are written once (step 1) and stay pointing at
+  the root for the whole migration: the root's declared dependencies keep
+  every content closure complete by transitivity. One final optional step
+  exists only if direct declaration becomes the rule (open question in the
+  design doc): repoint content manifests at the final type owners. The
   workspace ends with eight modules (dalil, middle, axiom module, framework
-  owner, and the four content modules), one of them types-only; under
-  option (i) it ends with seven.
+  owner, and the four content modules), one of them types-only.
+  Checked against the written rules per step: the seven types are declared
+  exactly once at the end of every step; every closure a rule runs on has
+  at least one schema block; every import target and every bare reference
+  resolves inside each module's closure at every step
+  (`src/project/loader.rs:209-211` errors on an import target that is not
+  found, `:239` on a bare reference with no candidates): step 1 resolves
+  revelation imports through the dalil edge and `axiom-zero` bare
+  references through the axiom edge, and steps 2 and 4 keep those
+  resolutions working while the entities move, because the entity edges
+  survive the moves; no manifest edge ever points upward, so no cycle
+  forms (the atomic edits in steps 2 and 4 are what keep the dalil and
+  axiom edges from cycling with the root); and every directory holding
+  `.vdl` sources is covered by a module from step 1 onward, so there is no
+  unvalidated window.
 
 ## Hard cases
 
@@ -329,16 +389,13 @@ Consequences of (b), stated as paid:
 ## Open questions for the owner (from this inventory)
 
 1. Names: the middle module owning `artifact`, `synthesis`, `analogy`, and
-   under option (ii) the top module owning `framework` (content standard;
-   the compiler never sees either name).
-2. Owner of type `framework`: the axiom module (option i) or a separate
-   types-only module above it (option ii, this inventory's recommendation);
-   trade-offs in the proposed-split section.
-3. Dead surface: keep or drop `revelation.notes` and the `framework` compose
+   the top module owning `framework` (content standard; the compiler never
+   sees either name).
+2. Dead surface: keep or drop `revelation.notes` and the `framework` compose
    arm (content standard).
-4. Local revelation passages in axiom, divine-alignment, universal-inversion
+3. Local revelation passages in axiom, divine-alignment, universal-inversion
    versus dalil citations: duplication check (content standard).
-5. Content follow-up (owner-confirmed): human-os does not supply `based_on`
+4. Content follow-up (owner-confirmed): human-os does not supply `based_on`
    yet; the fix goes through the content standard, not the compiler.
 
 ## Method (commands and reads, all read-only)
@@ -382,8 +439,8 @@ guards against `vdl/dist`; the find commands use `-not -path './vdl/*'`.
    → axiom quran 26, hadith 4; divine-alignment quran 130, hadith 38;
    human-os quran 5; universal-inversion quran 27, hadith 2. Hadith file
    counts: `grep -rl "soul.revelation.hadith" --include='*.vdl' "$M" | wc -l`
-   → axiom 4 files, divine-alignment 12 files, universal-inversion 2 files,
-   human-os 0.
+   → axiom 2 files (4 import lines), divine-alignment 12 files,
+   universal-inversion 2 files, human-os 0.
 9. Quoted full IDs in field lists:
    `grep -rnE '(based_on|grounded_in|opening_axioms|includes|cites|passages)[[:space:]]*(\[[[:space:]]*)?"soul\.' --include='*.vdl' --exclude-dir=dist .`
    → 0.
