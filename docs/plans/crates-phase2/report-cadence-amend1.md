@@ -364,7 +364,7 @@ git pengubah state dari implementer (git status/log read-only saja).
 
 | SHA | perubahan | file | test/evidence |
 |-----|-----------|------|---------------|
-| N/A | Keputusan owner 2026-12-07 ditulis berlabel diputuskan: pemilik type `framework` = opsi (ii), module types-only terpisah di atas module axiom; opsi (i) dicatat sebagai alternatif yang ditolak dengan alasannya; nama module tengah dan atas tetap open (name pending), tidak dikarang | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (Status, Decided inputs, definisi owner bullet, konvensi konten, Decisions requested 7, Impact); C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md (tabel lapisan, keputusan opsi, graf, Open questions) | Grep sisa "two candidates" / "Open with the owner" / "this inventory's recommendation" = 0; sisa "option (i)" hanya tiga tempat sebagai alternatif ditolak |
+| N/A | Keputusan owner 2026-12-07 ditulis berlabel diputuskan: pemilik type `framework` = opsi (ii), module types-only terpisah di atas module axiom; opsi (i) dicatat sebagai alternatif yang ditolak dengan alasannya; nama kedua module saat itu belum diputuskan dan tidak dikarang (kini diputuskan owner, lihat seksi Delta 8: `vocabulary`, `framework-contract`) | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (Status, Decided inputs, definisi owner bullet, konvensi konten, Decisions requested 7, Impact); C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md (tabel lapisan, keputusan opsi, graf, Open questions) | Grep sisa "two candidates" / "Open with the owner" / "this inventory's recommendation" = 0; sisa "option (i)" hanya tiga tempat sebagai alternatif ditolak |
 | N/A | S1: tepi manifest per langkah ditulis eksplisit mengikuti arah controller: empat manifest konten ditulis langkah 1 dan tetap menunjuk root sepanjang migrasi ("written once" kini dibatasi ke empat module konten); dalil mendapat manifest di langkah 2 bersamaan schema block-nya, tanpa dependensi, sehingga tepi dalil ke root tidak pernah terbentuk; module axiom mendapat manifest di langkah 1 dengan tepi ke root, dan langkah 4 melepas tepi itu bersamaan root menambah axiom module sebagai dependency; langkah 4 ditulis atomik dua manifest dengan alasan kegagalannya masing-masing (siklus bila tepi lama tertahan; V13 merah di root bila tepi dilepas lebih dulu) | schema-inventory.md (seksi konsekuensi (b), butir migrasi) | Pembacaan aturan dokumen per langkah tertulis di inventaris: tujuh type dideklarasikan tepat sekali tiap akhir langkah; tiap closure punya minimal satu schema block; tak ada tepi manifest ke atas; satu jendela migrasi dinyatakan apa adanya (antara langkah 1 dan 2 file dalil belum tercakup module mana pun sehingga tidak tervalidasi) |
 | N/A | N1: hadith axiom dikoreksi menjadi 2 file, 4 baris import | schema-inventory.md (Method) | Verifikasi sendiri: `grep -rl soul.revelation.hadith axiom` mengembalikan niyyah-titik-kasb.vdl dan niyyah-titik-kasb.passages.vdl, total 2 |
 | N/A | N2: klaim step 4 diperbaiki agar tidak bertentangan: closure memang bisa memuat dua module saudara (module yang divalidasi depend ke keduanya), V2 di antara mereka sudah diperiksa di closure itu pada step 3, dan pass union hanya menutup pasangan saudara yang tidak pernah satu closure | design (seksi 4 step 4) | Redaksi baru di dokumen; tanpa klaim "closures never contain two sibling modules" |
@@ -482,16 +482,16 @@ disentuh implementer; tanpa operasi git pengubah state dari implementer.
 | SHA | perubahan | file | test/evidence |
 |-----|-----------|------|---------------|
 | N/A | T1: tepi entity-level ditulis di langkah 1 selain tepi ke root, diverifikasi ulang dari import dan bare ref: axiom module ke dalil (import `soul.revelation.*` di 17 file), divine-alignment ke dalil + axiom module (61 file; based_on/opening_axioms [axiom-zero]), human-os ke dalil (5 file), universal-inversion ke dalil + axiom module (8 file; based_on), riya-checker ke axiom module saja (based_on; 0 import revelation); langkah 2-4 menyatakan tepi mana bertahan (semua tepi entity dari langkah 1 bertahan sampai akhir: revelation resolve di dalil sejak langkah 2, axiom-zero di axiom module sejak langkah 4); pemeriksaan tiap langkah menegaskan tidak ada siklus di tiap langkah | C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md (paragraf manifest edges, langkah 1-4) | Verifikasi sendiri 2026-12-07: `grep -rl soul.revelation <module>` = axiom 17, divine-alignment 61, human-os 5, riya-checker 0, universal-inversion 8; `grep -rn "based_on \[\|opening_axioms \["` = DA (keduanya), riya-checker, universal-inversion |
-| N/A | T1 lanjutan: paragraf "Checked against the written rules" kini mencakup resolusi nama di tiap langkah, bukan hanya type, schema block, dan siklus: import target dan bare ref resolve di closure tiap module tiap langkah (loader.rs:209-211 import tidak ditemukan; :239 bare ref tanpa kandidat), langkah 1 resolve revelation via tepi dalil dan axiom-zero via tepi axiom, langkah 2 dan 4 menjaga resolusi saat entity pindah karena tepi entity bertahan | schema-inventory.md (paragraf Checked) | Pemetaan per langkah tertulis di dokumen; jalur error loader dikutip dari file yang dibaca sendiri |
-| N/A | Pertanyaan Echo dijawab sesuai arah controller: lokasi module root sementara di disk = direktori top-level sendiri `<top-module>/` (nama menunggu keputusan owner) dengan schema.vdl di dalamnya; workspace root sendiri bukan module; discovery module tidak menelusuri direktori module lain | schema-inventory.md (paragraf baru setelah langkah 5) | Redaksi arah controller di Delta 7 butir 2 |
-| N/A | M1: komentar manifest contoh jadi "decided framework owner: a separate types-only module (2026-12-07); name pending"; M2: kalimat definisi owner tidak lagi merujuk opsi yang dihapus (kini: definisi menunjuk lapisan atas, keputusan 2026-12-07 menaruh pemilik di sana); M3: klaim pass union dibatasi (V2 antar saudara dan V3 untuk type yang dideklarasikan dua module SATU closure sudah diperiksa di step 3; pass union hanya menutup pasangan yang tidak pernah satu closure); M4: "three or four schema blocks" jadi "four schema blocks (dalil, middle, axiom, framework owner)" dan Summary selaras Status (tiga keputusan owner) | design (contoh manifest, konvensi konten, step 4, Impact, Summary) | Grep sisa frasa lama = 0 |
+| N/A | T1 lanjutan: paragraf "Checked against the written rules" kini mencakup resolusi nama di tiap langkah, bukan hanya type, schema block, dan siklus: import target dan bare ref resolve di closure tiap module tiap langkah (loader.rs:213-216 import tidak ditemukan; :239 bare ref tanpa kandidat; rentang diperbaiki jadi 213-216 di Delta 8 setelah diverifikasi sendiri), langkah 1 resolve revelation via tepi dalil dan axiom-zero via tepi axiom, langkah 2 dan 4 menjaga resolusi saat entity pindah karena tepi entity bertahan | schema-inventory.md (paragraf Checked) | Pemetaan per langkah tertulis di dokumen; jalur error loader dikutip dari file yang dibaca sendiri |
+| N/A | Pertanyaan Echo dijawab sesuai arah controller: lokasi module root sementara di disk = direktori top-level sendiri `framework-contract/` (nama diputuskan owner, Delta 8) dengan schema.vdl di dalamnya; workspace root sendiri bukan module; discovery module tidak menelusuri direktori module lain | schema-inventory.md (paragraf baru setelah langkah 5) | Redaksi arah controller di Delta 7 butir 2 |
+| N/A | M1: komentar manifest contoh jadi "decided framework owner: a separate types-only module (2026-12-07)", kini bernama framework-contract; M2: kalimat definisi owner tidak lagi merujuk opsi yang dihapus (kini: definisi menunjuk lapisan atas, keputusan 2026-12-07 menaruh pemilik di sana); M3: klaim pass union dibatasi (V2 antar saudara dan V3 untuk type yang dideklarasikan dua module SATU closure sudah diperiksa di step 3; pass union hanya menutup pasangan yang tidak pernah satu closure); M4: "three or four schema blocks" jadi "four schema blocks (dalil, vocabulary, axiom, framework-contract)" dan Summary selaras Status (tiga keputusan owner) | design (contoh manifest, konvensi konten, step 4, Impact, Summary) | Grep sisa frasa lama = 0 |
 
 ### Status temuan Re-review 3
 
 | # | Status | Bukti |
 |---|--------|-------|
 | T1 | Tertutup | Tepi entity-level di langkah 1 dengan angka hasil verifikasi ulang; langkah 2-4 menyatakan tepi bertahan; tidak ada siklus di tiap langkah; pemeriksaan resolusi nama masuk paragraf Checked dengan jalur error loader |
-| M1 | Tertutup | Komentar manifest: decided ownership, name pending |
+| M1 | Tertutup | Komentar manifest: decided ownership; kini bernama framework-contract |
 | M2 | Tertutup | Kalimat definisi menunjuk keputusan 2026-12-07, bukan opsi yang dihapus |
 | M3 | Tertutup | Klaim pass union dibatasi ke pasangan yang tidak pernah satu closure (termasuk A.3) |
 | M4 | Tertutup | "four schema blocks" + Summary selaras dengan Status (tiga keputusan owner) |
@@ -524,13 +524,63 @@ disentuh implementer; tanpa operasi git pengubah state dari implementer.
   implementer); di atas commit `7c91d9f`; tanpa operasi git pengubah state
   dari implementer.
 
-### Pertanyaan owner (tetap terbuka, tidak berubah)
+### Pertanyaan owner (diperbarui Delta 8: nama kedua module sudah diputuskan)
 
-1. Nama module tengah (artifact, synthesis, analogy) dan nama module atas
-   (pemilik framework, direktori `<top-module>/`).
-2. Dead surface (`revelation.notes`, lengan compose `framework`) dan
+1. Dead surface (`revelation.notes`, lengan compose `framework`) dan
    duplikasi passages revelation lokal vs cite dalil (standar konten).
-3. Tindak lanjut konten terkonfirmasi: human-os belum menyuplai `based_on`.
+2. Tindak lanjut konten terkonfirmasi: human-os belum menyuplai `based_on`.
 
 Verdict: UNVERIFIED, bukan PASS; cek controller atas langkah 1-4 dan tepi
 entity, lalu Echo baru, belum berjalan. Handoff.
+
+## Delta 8 (2026-12-07): keputusan owner nama module (vocabulary, framework-contract) + U1-U4
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: seluruh butir Delta 8 dikerjakan; cek implementer (self-check ulang;
+verifikasi rentang loader 213-216 dengan pembacaan sendiri) hijau. Concern:
+verifikasi controller (grep sisa "name pending" dan "<top-module>", cek
+seksi 4, lalu Echo baru) belum berjalan. Koordinasi: Arc 2 tercatat di
+commit `cecf9ce`; perubahan siklus ini adalah working tree modification di
+atas commit itu; tanpa operasi git pengubah state dari implementer.
+
+| SHA | perubahan | file | test/evidence |
+|-----|-----------|------|---------------|
+| N/A | Keputusan owner 2026-12-07 ditulis berlabel diputuskan di kedua dokumen: module tengah = `vocabulary` (pemilik artifact, synthesis, analogy), module atas = `framework-contract` (pemilik framework, types-only); semua penanda "name pending" dan `<top-module>` diganti di desain, inventaris, dan report (penggantian mencakup seksi-seksi lama report, atas instruksi eksplisit Delta 8 butir 1); pertanyaan owner soal nama dihapus dari daftar terbuka; daftar keputusan owner (butir 7) dan Impact disesuaikan | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md; C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md; C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence-amend1.md | Grep "name pending" = 0, "<top-module>" = 0 di ketiga file; nama terpasang: vocabulary design 16 / inventory 21 kemunculan, framework-contract design 12 / inventory 13 |
+| N/A | U1: hasil akhir migrasi kini dua module types-only (`vocabulary`, `framework-contract`), bukan satu | schema-inventory.md (paragraf akhir migrasi) | Redaksi baru: "eight modules ... two of them types-only: `vocabulary` and `framework-contract`" |
+| N/A | U2: aturan compiler "module discovery berhenti di batas module dan workspace root bukan module" pindah ke seksi 4 (step 3, dengan konsekuensi: tidak ada sumber terhitung dua kali dan tidak ada file module lain bocor ke closure lewat discovery) dan seksi 1 (structure note); inventaris cukup merujuk ke sana (paragraf lokasi root ditulis ulang sebagai rujukan) | design (seksi 1 Option A, seksi 4 step 3); schema-inventory.md (paragraf lokasi root) | Redaksi baru di kedua dokumen; grep "discovery stops at module boundaries" ada di desain seksi 1 dan 4 |
+| N/A | U3: lokasi `vocabulary/` di disk ditulis di langkah migrasi 3 (direktori top-level baru, dibuat lengkap dalam langkah yang sama: sources, schema block, manifest), dan klaim cakupan direktori dihitung ulang (langkah 3 menambah satu direktori baru yang tercakup sejak ada) | schema-inventory.md (langkah 3, paragraf Checked) | Redaksi baru di dokumen |
+| N/A | U4: rentang error import dikoreksi jadi `loader.rs:213-216` di semua tempat (inventaris paragraf Checked; report seksi Delta 7), diverifikasi sendiri dengan pembacaan ulang src/project/loader.rs:205-216 (block `if !found` dan push error ada di 213-216) | schema-inventory.md; report-cadence-amend1.md | Pembacaan sendiri src/project/loader.rs: block `if !found` pada baris 213-216 |
+
+### Status temuan Re-review 4
+
+| # | Status | Bukti |
+|---|--------|-------|
+| U1 | Tertutup | "two of them types-only: vocabulary and framework-contract" |
+| U2 | Tertutup | Aturan discovery di seksi 4 step 3 dan struktur note di seksi 1; inventaris merujuk |
+| U3 | Tertutup | `vocabulary/` ditulis di langkah 3; klaim cakupan dihitung ulang |
+| U4 | Tertutup | 213-216 di semua tempat; verifikasi pembacaan sendiri |
+
+### Self-check ulang
+
+- Em dash (U+2014): 0 di design, inventory, report.
+- "name pending": 0 sisa di ketiga file; "<top-module>": 0 sisa.
+- "209-211": 0 sisa; "213-216" terpasang di inventaris dan report.
+- "uncommitted": 0 di design dan inventory; "deferred"/"deferral": 0 di
+  design dan inventory.
+- git status: `M docs/crates-phase2-design.md`,
+  `M docs/plans/crates-phase2/schema-inventory.md`,
+  `M docs/plans/crates-phase2/report-cadence-amend1.md` (milik arc ini),
+  `M docs/plans/crates-phase2/brief-cadence-amend1.md` (milik controller,
+  tidak disentuh implementer); di atas commit `cecf9ce`; tanpa operasi git
+  pengubah state dari implementer.
+
+### Pertanyaan owner (sisa setelah nama diputuskan)
+
+1. Dead surface (`revelation.notes`, lengan compose `framework`) dan
+   duplikasi passages revelation lokal vs cite dalil (standar konten).
+2. Tindak lanjut konten terkonfirmasi: human-os belum menyuplai `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller (grep sisa, seksi 4) dan
+Echo baru belum berjalan. Handoff.

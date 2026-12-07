@@ -170,3 +170,29 @@ divine-alignment (2 baris), riya-checker (1), universal-inversion (1). Cocok
 dengan dokumen. Langkah 1-2 dibaca ulang.
 
 Report: format sama seperti seksi Report di atas.
+
+## Re-review 5 (2026-12-07) - Delta 8
+Siklus: 1/3 (dispatch atas keputusan nama). Reviewer baru, independen.
+Snapshot: working tree di atas commit cecf9ce setelah Delta 8 di
+brief-cadence-amend1.md, ditambah empat koreksi teks controller di header
+Status, Summary, dan dua butir Decided inputs dokumen desain (menyebut nama
+sebagai diputuskan, bukan terbuka). Baca tambahan: seksi Delta 8 di brief
+implementasi dan di report; Re-review 4 di echo-review-amend1.md.
+
+Yang dinilai: (a) U1-U4 tertutup; (b) nama module terpasang konsisten di
+dokumen desain dan inventaris (contoh manifest, graf dependency, urutan
+migrasi langkah 3 dan 5, daftar keputusan owner), dan tidak ada sisa
+kalimat yang menyebut nama sebagai terbuka; nama hanya berlabel diputuskan,
+tidak ada nama lain yang terkarang; (c) aturan discovery di seksi 4 dan
+seksi 1 akurat terhadap src/project/loader.rs (perilaku hari ini) dan
+dinyatakan sebagai perilaku yang akan datang, bukan perilaku sekarang;
+(d) U4: rentang loader.rs:213-216 cocok kode; (e) tidak ada perubahan di
+luar Delta 8 dan koreksi controller; (f) klaim compiler baru, jika ada,
+cocok kode.
+
+Verifikasi controller yang sudah jalan: grep "name pending" dan
+"top-module" = 0 di kedua dokumen; em dash 0; rentang 209-211 = 0; dua
+module types-only tercantum di inventaris; aturan discovery ada di seksi 1
+dan step 3 seksi 4.
+
+Report: format sama seperti seksi Report di atas.

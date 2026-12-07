@@ -148,8 +148,8 @@ library-module discussion in the design doc section 5.
 Unused types: none. Unused schema surface is field-level only
 (`revelation.notes`; the `framework` compose arm), listed above. This table
 is entity-level; under the decided layered type ownership (below) every
-content module additionally depends on the framework owner, the axiom
-module, dalil, and the middle module, in that order, for type declarations;
+content module additionally depends on framework-contract, the axiom
+module, dalil, and vocabulary, in that order, for type declarations;
 dalil, as the base owner, depends on none of them.
 
 ## Type-to-type reference graph (schema.vdl)
@@ -198,13 +198,14 @@ vocabulary is separable from framework.
 | Layer | Owner | Types |
 |---|---|---|
 | base | dalil module | `revelation`, `audit_note` |
-| middle | middle module (name: owner decision, open) | `artifact`, `synthesis`, `analogy` |
+| middle | vocabulary module (owner decision 2026-12-07) | `artifact`, `synthesis`, `analogy` |
 | concept | axiom module | `axiom` |
-| top | separate types-only module above the axiom module (owner decision 2026-12-07; name pending) | `framework` |
+| top | framework-contract module, types-only, above the axiom module (owner decision 2026-12-07) | `framework` |
 
 **Owner decision (2026-12-07): option (ii).** A separate types-only module
-above the axiom module owns `framework`; the top module's name stays open
-(name pending), as does the middle module's. Option (i) is recorded as the
+above the axiom module owns `framework`; both names are decided:
+`vocabulary` for the middle module, `framework-contract` for the top
+module. Option (i) is recorded as the
 rejected alternative: fusing `framework` into the axiom module's existing
 schema block (a module holds at most one schema block, so it would have
 been an edit of that block) would have saved a module, but it would have
@@ -219,13 +220,13 @@ type-level edges included:
 
 ```
 dalil                (root: owns revelation + audit_note; depends on none)
-middle               -> dalil
-axiom module         -> dalil, middle
-framework owner      -> dalil, middle, axiom module
-divine-alignment     -> framework owner, axiom module, dalil, middle
-human-os             -> framework owner, axiom module (expected, see below), dalil, middle
-riya-checker         -> framework owner, axiom module, dalil, middle
-universal-inversion  -> framework owner, axiom module, dalil, middle
+vocabulary           -> dalil
+axiom module         -> dalil, vocabulary
+framework-contract   -> dalil, vocabulary, axiom module
+divine-alignment     -> framework-contract, axiom module, dalil, vocabulary
+human-os             -> framework-contract, axiom module (expected, see below), dalil, vocabulary
+riya-checker         -> framework-contract, axiom module, dalil, vocabulary
+universal-inversion  -> framework-contract, axiom module, dalil, vocabulary
 ```
 
 Acyclic with the framework owner chosen: every edge points upward in the
@@ -263,7 +264,7 @@ Consequences of (b), stated as paid:
   block of its own yet, and step 2 removes that edge at the same moment
   the root adds dalil as a dependency; the axiom module gets its manifest
   in step 1 with an edge to the root, and step 4 removes that edge,
-  replacing it with edges to dalil and the middle module at the same
+     replacing it with edges to dalil and vocabulary at the same
   moment the root adds the axiom module as a dependency. The manifests
   also carry the entity-level edges that exist in today's content,
   verified 2026-12-07 by re-running the import and bare-reference greps of
@@ -295,14 +296,15 @@ Consequences of (b), stated as paid:
      and dropping that edge before the root declares dalil would leave the
      root's closure without `revelation`, failing its five remaining
      declarations on V13 because `revelation` and `audit_note` have moved.
-  3. Move `artifact` + `synthesis` + `analogy` into the middle module's
-     schema block, with the middle module's manifest declaring dalil (they
-     reference only dalil's types and each other); the root module now
-     owns two types (`framework`, `axiom`) and its manifest adds the
-     middle module. No entity-level edge changes in this step.
+  3. Move `artifact` + `synthesis` + `analogy` into `vocabulary/schema.vdl`
+     (new top-level directory `vocabulary/`, created complete within the
+     step: sources, schema block, and a manifest declaring dalil; the
+     three types reference only dalil's types and each other); the root
+     module now owns two types (`framework`, `axiom`) and its manifest
+     adds vocabulary. No entity-level edge changes in this step.
   4. Move `axiom` into the axiom module's schema block. This step edits two
      manifests at once, atomically: the axiom module's manifest drops its
-     type-level edge to the root and adds dalil + the middle module (its
+     type-level edge to the root and adds dalil + vocabulary (its
      entity-level edge to dalil stays), and the root's manifest adds the
      axiom module. The root module now owns one type (`framework`). The
      atomicity is load-bearing: keeping the axiom-to-root edge while the
@@ -313,29 +315,31 @@ Consequences of (b), stated as paid:
      revelation imports resolve in dalil from step 2 on, and
      `axiom-zero` bare references resolve in the axiom module from this
      step on.
-  5. The root module is exactly the framework owner (decided 2026-12-07:
-     option ii); name it (top module name, owner decision pending) and the
-     migration is done. The rejected option (i) would instead have fused
-     `framework` into the axiom module's existing schema block and deleted
-     the root module.
+  5. The root module is exactly the framework owner, framework-contract
+     (decided 2026-12-07: option ii); the migration is done. The rejected
+     option (i) would instead have fused `framework` into the axiom
+     module's existing schema block and deleted the root module.
   Where the temporary root module lives on disk (controller direction,
   2026-12-07): a module is a top-level directory, so the root module lives
-  in its own top-level directory, written here as `<top-module>/` (name
-  pending with the owner), with `schema.vdl` inside it; the workspace root
-  itself is not a module, and module discovery does not descend into other
-  modules' directories.
+  in its own top-level directory `framework-contract/` (name decided
+  2026-12-07), with `schema.vdl` inside it. The underlying rule (module
+  discovery stops at module boundaries and the workspace root itself is
+  not a module) belongs to the compiler and is written in design section
+  4; discovery therefore never pulls another module's sources into a
+  closure.
   The four content manifests are written once (step 1) and stay pointing at
   the root for the whole migration: the root's declared dependencies keep
   every content closure complete by transitivity. One final optional step
   exists only if direct declaration becomes the rule (open question in the
   design doc): repoint content manifests at the final type owners. The
-  workspace ends with eight modules (dalil, middle, axiom module, framework
-  owner, and the four content modules), one of them types-only.
+  workspace ends with eight modules (dalil, vocabulary, axiom,
+  framework-contract, and the four content modules), two of them
+  types-only: `vocabulary` and `framework-contract`.
   Checked against the written rules per step: the seven types are declared
   exactly once at the end of every step; every closure a rule runs on has
   at least one schema block; every import target and every bare reference
   resolves inside each module's closure at every step
-  (`src/project/loader.rs:209-211` errors on an import target that is not
+  (`src/project/loader.rs:213-216` errors on an import target that is not
   found, `:239` on a bare reference with no candidates): step 1 resolves
   revelation imports through the dalil edge and `axiom-zero` bare
   references through the axiom edge, and steps 2 and 4 keep those
@@ -343,8 +347,10 @@ Consequences of (b), stated as paid:
   survive the moves; no manifest edge ever points upward, so no cycle
   forms (the atomic edits in steps 2 and 4 are what keep the dalil and
   axiom edges from cycling with the root); and every directory holding
-  `.vdl` sources is covered by a module from step 1 onward, so there is no
-  unvalidated window.
+  `.vdl` sources is covered by a module from step 1 onward, with step 3
+  adding one new top-level directory (`vocabulary/`) created complete
+  within the step, so the coverage claim holds from the moment the
+  directory exists and there is no unvalidated window.
 
 ## Hard cases
 
@@ -359,7 +365,7 @@ Consequences of (b), stated as paid:
    says to cite, not copy.
 2. The composition vocabulary (`framework` instantiated by four modules,
    `artifact` by five) forces every content module to depend on the middle
-   module and the framework owner for type declarations; those two owners
+   module and framework-contract for type declarations; those two owners
    are load-bearing for the whole workspace. Amendment A.2 (schema block
    optional per module, types-only blocks allowed) is what makes such
    owners expressible at all.
@@ -388,14 +394,11 @@ Consequences of (b), stated as paid:
 
 ## Open questions for the owner (from this inventory)
 
-1. Names: the middle module owning `artifact`, `synthesis`, `analogy`, and
-   the top module owning `framework` (content standard; the compiler never
-   sees either name).
-2. Dead surface: keep or drop `revelation.notes` and the `framework` compose
+1. Dead surface: keep or drop `revelation.notes` and the `framework` compose
    arm (content standard).
-3. Local revelation passages in axiom, divine-alignment, universal-inversion
+2. Local revelation passages in axiom, divine-alignment, universal-inversion
    versus dalil citations: duplication check (content standard).
-4. Content follow-up (owner-confirmed): human-os does not supply `based_on`
+3. Content follow-up (owner-confirmed): human-os does not supply `based_on`
    yet; the fix goes through the content standard, not the compiler.
 
 ## Method (commands and reads, all read-only)

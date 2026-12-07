@@ -1,13 +1,14 @@
 # Crates Phase 2: Design Decision Record
 
-**Status:** proposal, with three owner-approved exceptions: the amendment
+**Status:** proposal, with four owner-approved exceptions: the amendment
 direction A-D of 2026-12-06 (Decided inputs, section 4), the layered
 type-ownership decision of the same day (Decided inputs, content convention
-section), and the framework owner decision of 2026-12-07 (option ii,
-content convention section). These are decided and binding for this record.
+section), the framework owner decision of 2026-12-07 (option ii), and the
+module names of 2026-12-07 (`vocabulary`, `framework-contract`), both in the
+content convention section. These are decided and binding for this record.
 Every other section still presents options and a recommendation, and those
 decisions belong to the owner.
-**Date:** 2026-12-06
+**Date:** 2026-12-06, revised 2026-12-07
 **Basis:** plan `docs/plans/crates-phase2/plan.md`; compiler state at
 `feature/rename-v3` commit `726a87b` (Arc 1 rename v3, referenced as
 read-only); master-codex content read 2026-12-06; this document revised the
@@ -27,11 +28,13 @@ This record works through the six decision points from the plan, each with
 named options, trade-offs in both directions, a recommendation justified on
 three tiers (performance, maintainability, context fit), and open questions.
 The resolution direction (amendment A-D, owner-approved 2026-12-06), the
-layered type-ownership decision of the same day, and the framework-owner
-decision of 2026-12-07 are recorded as decided in Decided inputs, section
-4, and the content convention; everything else stays proposal. The record closes with the content convention for type
-ownership, the list of decisions requested from the owner, and the impact
-on the next arc.
+layered type-ownership decision of the same day, the framework-owner
+decision of 2026-12-07, and the module names `vocabulary` and
+`framework-contract` of the same day are recorded as decided in Decided
+inputs, section 4, and the content convention; everything else stays
+proposal. The record closes with the content convention for type ownership,
+the list of decisions requested from the owner, and the impact on the next
+arc.
 
 ## Decided inputs (not reopened here)
 
@@ -58,11 +61,11 @@ on the next arc.
   crate direction below: ordered loading replaces the two-phase wording that
   the vault input carries; that wording stays as history.
 - **Type ownership across content modules (owner decisions, 2026-12-06 and
-  2026-12-07):** layered split: dalil owns `revelation` and `audit_note`; a
-  middle module owns `artifact`, `synthesis`, `analogy`; the axiom module
-  owns type `axiom`; and type `framework` is owned by a separate types-only
-  module above the axiom module (option ii; the middle and top module names
-  stay open). Owner clarification 2026-12-06: human-os is meant to be
+  2026-12-07):** layered split: dalil owns `revelation` and `audit_note`;
+  the module `vocabulary` owns `artifact`, `synthesis`, `analogy`; the axiom
+  module owns type `axiom`; and type `framework` is owned by the module
+  `framework-contract`, a separate types-only module above the axiom module
+  (option ii). Owner clarification 2026-12-06: human-os is meant to be
   axiom-based; its missing `based_on` is a content follow-up, not a design
   cost. Recorded here because it fixes the dependency edges the compiler
   machinery will face; the compiler stays domain-agnostic.
@@ -72,9 +75,10 @@ on the next arc.
   inquiries that merge into it. Consequences that follow: axioms are
   inquiries; the framework is the unity layer above the inquiries;
   `framework.includes` holds artifacts and `framework.based_on` holds
-  axioms exactly per that definition. It does not decide the middle and
-  top module names; those stay open. The framework owner's choice followed
-  it on 2026-12-07 (option ii, content convention section).
+  axioms exactly per that definition. The framework owner's choice followed
+  it on 2026-12-07 (option ii), and the two module names were decided the
+  same day: `vocabulary` and `framework-contract` (content convention
+  section).
 - Modules are crate-like (decided direction, recorded before this arc): a
   manifest per module is the home of governance metadata as a direction,
   while the manifest's concrete shape is decision 1 and stays a proposal;
@@ -158,7 +162,10 @@ non-`.vdl` files are invisible to project discovery today, so placement needs
 no discovery change (F6). It pays for a second manifest format next to
 `vdl.toml`: two shapes to document, and the loader grows a second parse path
 (or one parser with two entry structs). Nothing in the current loader breaks:
-`module.toml` files are simply not discovered sources today.
+`module.toml` files are simply not discovered sources today. Structure note
+that section 4 builds on: a module is a top-level directory, the workspace
+root itself is not a module, and module discovery stops at module
+boundaries.
 
 **Option B: `vdl.toml` inside every module directory.** Reuses
 `src/project/manifest.rs` as-is: a module directory becomes a normal schema
@@ -412,9 +419,14 @@ Steps, each with its failure behavior:
    transferable mechanism.
 3. **Validate in topological order; each module sees exactly its dependency
    closure.** Walk the graph from its roots. For each module: discover its
-   `.vdl` sources recursively (F6), parse each file as a fragment (F18),
-   and combine them with the already-validated modules of its transitive
-   dependency closure into one document. The document a module is validated
+   `.vdl` sources recursively (F6), with discovery stopping at module
+   boundaries: a module's sources are exactly the `.vdl` files inside its
+   own top-level directory, the workspace root itself is not a module, and
+   no module's directory is scanned inside another module's, so no source
+   is counted twice and no other module's files leak into a closure
+   through discovery; parse each file as a fragment (F18), and combine
+   them with the already-validated modules of its transitive dependency
+   closure into one document. The document a module is validated
    against is the module plus its closure, never sibling modules: module B
    sees module A only when A is in B's declared closure, so B's verdict
    depends only on that closure, which is the same set the portability test
@@ -714,10 +726,10 @@ version = "0.3.0"
 namespace = "tazkiyah.journal"
 
 [dependencies]
-framework-owner = "1.0"  # decided framework owner: a separate types-only module (2026-12-07); name pending
-axiom = "1.2"            # exact match against the workspace module's version
-dalil = "1.0"            # owns revelation and audit_note (decided ownership)
-vocabulary = "1.0"       # middle module owning artifact, synthesis, analogy (name pending)
+framework-contract = "1.0"  # the framework owner: separate types-only module (decided 2026-12-07)
+axiom = "1.2"               # exact match against the workspace module's version
+dalil = "1.0"               # owns revelation and audit_note (decided ownership)
+vocabulary = "1.0"          # the vocabulary module: owns artifact, synthesis, analogy (decided 2026-12-07)
 
 [[build.markdown]]
 root = "tazkiyah.journal.tazkiyah-cycle"
@@ -771,7 +783,7 @@ as `target.name`). Both names resolve through the explicit-import precedence
 dependency modules and the consumer:
 
 1. Manifests are read and the graph is built: `tazkiyah-journal` declares
-   the framework owner, `axiom`, `dalil`, and the middle vocabulary module,
+   framework-contract, `axiom`, `dalil`, and `vocabulary`,
    the type dependencies following the decided layered ownership (content
    convention section); there is no cycle, and every requirement matches
    the workspace module's declared version exactly, so the walk may proceed
@@ -782,11 +794,11 @@ dependency modules and the consumer:
    `revelation` and `audit_note`, depends on nothing), then the middle
    vocabulary module (its types reference dalil's), then the axiom module
    (type `axiom` references revelation and the middle types), then the
-   framework owner, then `tazkiyah-journal`. The consumer's two import
+   framework-contract, then `tazkiyah-journal`. The consumer's two import
    targets point into the `soul.axiom-zero` and `soul.revelation`
    namespaces owned by already-loaded modules, so they resolve through the
    ordinary precedence (F5) with no special handling; the `framework` type
-   the consumer instantiates, owned by the framework owner, declares
+   the consumer instantiates, owned by framework-contract, declares
    `based_on` as a `ref "axiom"` field and `grounded_in` as a
    `ref "revelation"` field, and all three type names (axiom, revelation,
    artifact) are in the closure when the consumer validates, so V13 passes
@@ -858,11 +870,12 @@ edges between type owners:
 The decided ownership:
 
 - `dalil` owns `revelation` and `audit_note` (base layer).
-- A middle module owns `artifact`, `synthesis`, and `analogy`.
+- The vocabulary module owns `artifact`, `synthesis`, and `analogy` (name
+  decided 2026-12-07).
 - The axiom module owns type `axiom`.
-- `framework` is owned by a separate types-only module above the axiom
-  module (owner decision 2026-12-07, option ii); the top module's name
-  stays open (name pending), as does the middle module's.
+- `framework` is owned by framework-contract, a separate types-only module
+  above the axiom module (owner decision 2026-12-07, option ii); both
+  module names are decided: `vocabulary`, `framework-contract`.
 
 **Owner-approved concept definition (2026-12-06):** a framework is one
 unified body of inquiry forming a single core idea (for example the Divine
@@ -875,11 +888,11 @@ owner's 2026-12-07 decision (option ii) put the framework owner there.
 Consequences, stated as paid:
 
 - Validation order follows the type graph: dalil first, then the middle
-  module, then the axiom module, then the framework owner (the separate
-  types-only module, decided 2026-12-07).
+  module, then the axiom module, then framework-contract (the types-only
+  framework owner, decided 2026-12-07).
 - Every content module (divine-alignment, human-os, riya-checker,
-  universal-inversion) depends on the framework owner, the axiom module,
-  dalil, and the middle module, in that order, for type declarations alone;
+  universal-inversion) depends on framework-contract, the axiom module,
+  dalil, and vocabulary, in that order, for type declarations alone;
   dalil, as the base owner, depends on none of them. For riya-checker,
   which references neither axiom nor revelation entities anywhere, the
   dalil edge is a pure type-level cost; the earlier entity-level statement
@@ -891,8 +904,8 @@ Consequences, stated as paid:
 - Every module manifest must declare the type dependencies it needs, and
   the portability test (A.4) uses exactly that same declared set.
 - Content migration peels today's root `schema.vdl` down to exactly one
-  owner per type (four schema blocks at the end: dalil, middle, axiom,
-  framework owner); the peel-from-the-root order with each step's manifest
+  owner per type (four schema blocks at the end: dalil, vocabulary, axiom,
+  framework-contract); the peel-from-the-root order with each step's manifest
   edges is recorded in the schema inventory
   (`docs/plans/crates-phase2/schema-inventory.md`), and its
   green-at-every-step claim is reasoning from the written rules, untested
@@ -919,8 +932,9 @@ major bump of that active content module would have reached every framework
 module, including human-os and riya-checker, which reference no axiom
 entity at all. The owner's concept definition points the same way: the
 framework is the unity layer above the inquiries, so housing it inside one
-inquiry's module sits the unity under a part. The middle module's and the
-top module's names stay open (name pending).
+inquiry's module sits the unity under a part. The decided names:
+`vocabulary` for the middle module, `framework-contract` for the top
+module (both 2026-12-07).
 
 ## Decisions requested from the owner
 
@@ -959,9 +973,9 @@ definition of canonical, and the lockfile.
    intended consumer shape? (Recommendation: yes; section 6, Option A.)
 7. Content convention (recorded in the master-codex content standard, not
    in the compiler): layered type ownership and the framework owner
-   (option ii) are decided; still open with the owner: the middle module's
-   and the top module's names, and the dead-surface calls, per
-   `docs/plans/crates-phase2/schema-inventory.md`.
+   (option ii) are decided, as are the module names (`vocabulary`,
+   `framework-contract`); still open with the owner: the dead-surface
+   calls, per `docs/plans/crates-phase2/schema-inventory.md`.
 
 ## Impact on the next arc
 
@@ -985,10 +999,10 @@ definition of canonical, and the lockfile.
   `vdl.toml` targets into module manifests; master-codex itself stays out of
   compiler-arc scope.
 - Layered type ownership and the framework owner (option ii, a separate
-  types-only module) are decided; the middle module's and the top module's
-  names remain owner decisions recorded in the master-codex content
-  standard (content convention section); the compiler consumes whatever
-  the content decides without naming it. The peel-from-the-root migration
+  types-only module) are decided, as are the module names (`vocabulary`,
+  `framework-contract`), recorded in the master-codex content standard
+  (content convention section); the compiler consumes whatever the content
+  decides without naming it. The peel-from-the-root migration
   order is in the schema inventory; its green-at-every-step claim is
   reasoning from the written rules, untested until the amendment-era
   compiler exists.

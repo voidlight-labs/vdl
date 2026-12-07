@@ -217,3 +217,30 @@ T1, M1, M2, M3, M4: semua tertutup.
 
 Klaim hijau tiap langkah tetap penalaran; compiler era module belum ada.
 Delta 7 saja tidak bisa dipisah dari Delta 1-6 karena tidak ada commit antar.
+
+## Re-review 5 (2026-12-07) - Delta 8
+
+> Ditulis controller dari respons Echo keenam (reviewer fresh) apa adanya.
+
+**Status:** DONE_WITH_CONCERNS. **Gate verdict:** PASS.
+Tidak ada temuan Critical atau Important. Tiga Minor.
+
+### Verifikasi acceptance
+
+| Target | Hasil |
+|---|---|
+| U1, U3 | Tertutup. Langkah 3 membuat `vocabulary/` lengkap dengan schema dan manifest; klaim cakupan menghitung direktori baru itu. Hasil akhir: delapan module, dua types-only (`vocabulary`, `framework-contract`). |
+| U2 | Aturan discovery ada di seksi 1 dan seksi 4 step 3. Loader hari ini memindai seluruh direktori secara rekursif tanpa mengenali batas module; yang bisa dipakai ulang adalah scan rekursif dari direktori yang benar. |
+| U4 | Tertutup. `if !found` dan diagnostik "imported target ... was not found" ada di `loader.rs:213-216`. Baris 239 tetap benar untuk bare ref tanpa kandidat. |
+| Keputusan nama | `vocabulary` dan `framework-contract` konsisten di Status, Summary, Decided inputs, contoh manifest, graf, langkah 3 dan 5, daftar keputusan owner. Tidak ada nama pengganti atau pertanyaan nama yang masih terbuka. |
+| Batas delta | Diff terhadap `cecf9ce` hanya menyentuh dokumen; tidak ada perubahan kode atau dependency. `git diff --check cecf9ce` bersih. Satu edit metadata di luar daftar koreksi: V3. |
+
+### Findings (Minor)
+
+| # | Severity | file:line | Alasan |
+|---|---|---|---|
+| V1 | Minor | design.md:159-168 | Catatan struktur di seksi 1 memakai present tense untuk batas module dan status workspace root, setelah klaim tentang loader hari ini. Bisa terbaca seolah loader sekarang sudah mengenali batas module. |
+| V2 | Minor | report-cadence-amend1.md:550, 565-569 | Klaim grep nol "di ketiga file" tidak cocok dengan report sendiri, yang mengutip istilahnya (4 kemunculan masing-masing). Hitungan nama di desain final 21 dan 16, bukan 16 dan 12, karena koreksi controller. |
+| V3 | Minor | design.md:12 | `revised 2026-12-07` pada field Date tidak tercantum di daftar koreksi controller. |
+
+Klaim migrasi hijau tetap penalaran dari aturan tertulis, bukan hasil eksekusi.

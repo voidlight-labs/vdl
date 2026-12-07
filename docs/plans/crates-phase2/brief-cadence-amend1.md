@@ -411,3 +411,40 @@ Yang berubah:
 
 Verifikasi tambahan: implementer self-check; controller cek langkah 1-4 dan
 tepi entity, lalu Echo baru.
+
+## Delta 8 (2026-12-07) - keputusan owner: nama module + sisa Minor
+Siklus: 1/3 (dispatch atas keputusan nama dari owner).
+Pemicu: owner memutuskan nama kedua module types-only, 2026-12-07.
+Berlaku di atas seksi sebelumnya; yang tidak disebut tetap sama.
+Temuan: seksi "Re-review 4" di docs/plans/crates-phase2/echo-review-amend1.md.
+
+Keputusan owner (2026-12-07):
+- Module tengah (pemilik `artifact`, `synthesis`, `analogy`) bernama
+  `vocabulary`.
+- Module atas (pemilik `framework`) bernama `framework-contract`.
+Keduanya berlabel diputuskan, bukan pending.
+
+Yang berubah:
+1. Ganti semua penanda "name pending" untuk kedua module di dokumen desain,
+   inventaris, dan report lo: `vocabulary` dan `<top-module>` menjadi
+   `framework-contract`. Nama pemilik framework di contoh manifest, graf
+   dependency, urutan migrasi (langkah 3 dan 5), dan daftar keputusan owner
+   ikut diperbarui. Pertanyaan owner soal nama dihapus dari daftar pertanyaan
+   terbuka; daftar keputusan yang diminta dari owner disesuaikan.
+2. U1: hasil akhir migrasi punya dua module types-only (`vocabulary` dan
+   `framework-contract`), bukan satu.
+3. U2: pindahkan aturan compiler "module discovery berhenti di batas module
+   dan workspace root bukan module" ke seksi 4 dokumen desain (dan seksi 1
+   kalau relevan), dengan konsekuensinya untuk step 3. Inventaris cukup
+   merujuk ke sana.
+4. U3: tulis lokasi `vocabulary/` di disk di langkah migrasi 3, dan hitung
+   direktori top-level baru itu di klaim cakupan direktori.
+5. U4: rentang error import jadi `loader.rs:213-216` di semua tempat
+   (periksa sendiri barisnya).
+6. Perbarui report lo (seksi Delta 8) dan ulang self-check: tidak ada sisa
+   "name pending" untuk kedua module, em dash 0.
+
+Verifikasi tambahan:
+- implementer: self-check ulang.
+- controller: grep sisa "name pending" dan "<top-module>", cek seksi 4, lalu
+  Echo baru.
