@@ -1,14 +1,15 @@
 # Crates Phase 2: Design Decision Record
 
-**Status:** proposal, with four owner-approved exceptions: the amendment
-direction A-D of 2026-12-06 (Decided inputs, section 4), the layered
-type-ownership decision of the same day (Decided inputs, content convention
-section), the framework owner decision of 2026-12-07 (option ii), and the
-module names of 2026-12-07 (`vocabulary`, `framework-contract`), both in the
-content convention section. These are decided and binding for this record.
-Every other section still presents options and a recommendation, and those
-decisions belong to the owner.
-**Date:** 2026-12-06, revised 2026-12-07
+**Status:** design decision record. Decided by the owner: the amendment
+direction A-D (2026-12-06), the layered type ownership, the framework owner
+(option ii) with module names `vocabulary` and `framework-contract`
+(2026-12-06 and 2026-12-07, content convention section), and all six
+decision points (2026-12-07, sections 1-6). The sections below keep their
+original option analysis; rejected options are recorded as alternatives
+with their reasons.
+**Date:** 2026-12-06, revised 2026-12-07 (controller review corrections of
+2026-12-07 applied; Re-review 5 in
+`docs/plans/crates-phase2/echo-review-amend1.md`)
 **Basis:** plan `docs/plans/crates-phase2/plan.md`; compiler state at
 `feature/rename-v3` commit `726a87b` (Arc 1 rename v3, referenced as
 read-only); master-codex content read 2026-12-06; this document revised the
@@ -25,15 +26,16 @@ is a public API contract with semantic versioning, dependency resolution that
 loads modules in topological order and validates the growing union with the
 existing validator, and build targets owned at the level that makes sense.
 This record works through the six decision points from the plan, each with
-named options, trade-offs in both directions, a recommendation justified on
-three tiers (performance, maintainability, context fit), and open questions.
-The resolution direction (amendment A-D, owner-approved 2026-12-06), the
-layered type-ownership decision of the same day, the framework-owner
-decision of 2026-12-07, and the module names `vocabulary` and
-`framework-contract` of the same day are recorded as decided in Decided
-inputs, section 4, and the content convention; everything else stays
-proposal. The record closes with the content convention for type ownership,
-the list of decisions requested from the owner, and the impact on the next
+named options, trade-offs in both directions, and a recommendation justified
+on three tiers (performance, maintainability, context fit). All six decision
+points are now decided by the owner (2026-12-07), alongside the amendment
+direction A-D (2026-12-06), the layered type ownership and framework owner
+(2026-12-06 and 2026-12-07), and the module names `vocabulary` and
+`framework-contract`; they are recorded in Decided inputs, sections 1-6,
+and the content convention. The record closes with the content convention
+for type ownership,
+the list of decisions taken from the owner, the remaining open items
+(content-standard decisions and a few sub-questions), and the impact on the next
 arc.
 
 ## Decided inputs (not reopened here)
@@ -81,7 +83,7 @@ arc.
   section).
 - Modules are crate-like (decided direction, recorded before this arc): a
   manifest per module is the home of governance metadata as a direction,
-  while the manifest's concrete shape is decision 1 and stays a proposal;
+  while the manifest's concrete shape is decision 1, decided 2026-12-07;
   the ID namespace is a public API contract; rename = major bump;
   non-canonical modules cannot become dependencies
   (vault `F:\voidlight-codex\labs\projects\vdl\memory\crates-modules-phase2.md`).
@@ -96,9 +98,9 @@ arc.
   the same standard's update records dalil as a registry-type module without
   composition, "pola beda memang by design", while the checked-in
   `vdl.toml` carries no target for it, so the "at least one build target"
-  rule already has a lived exception in the repository; whether that becomes
-  a formal library-module rule is proposed in section 5 and waits for the
-  owner).
+  rule of the old standard already has a lived exception in the repository;
+  that old rule is replaced by the decided design (section 5, controller
+  change A: build targets optional, warning on a target-less module).
 - Prefix-closure rename (`vdl rename OLD NEW`) is the mechanical path for ID
   migrations (`src/rename.rs`, Arc 1, commit `726a87b`).
 
@@ -163,9 +165,14 @@ no discovery change (F6). It pays for a second manifest format next to
 `vdl.toml`: two shapes to document, and the loader grows a second parse path
 (or one parser with two entry structs). Nothing in the current loader breaks:
 `module.toml` files are simply not discovered sources today. Structure note
-that section 4 builds on: a module is a top-level directory, the workspace
-root itself is not a module, and module discovery stops at module
-boundaries.
+for the amended design (not a property of today's loader): a module is a
+top-level directory, the workspace root itself is not a module, and module
+discovery stops at module boundaries. The schema block lives inside its
+owning module, in that same top-level directory, in any file of the
+directory: discovery is name-blind, so `schema.vdl` is a naming convention
+only, and the at-most-one-schema-block-per-module rule stands; after the
+migration the workspace root holds no schema block. Both points follow from
+A.1 and A.2, not a new decision.
 
 **Option B: `vdl.toml` inside every module directory.** Reuses
 `src/project/manifest.rs` as-is: a module directory becomes a normal schema
@@ -186,7 +193,7 @@ concern in an existing file; every module addition edits a shared file
 master-codex content during this arc's reads); and a module cannot be copied
 out of the workspace without extracting its tables.
 
-**Recommendation: Option A.**
+**Owner decision (2026-12-07): Option A.**
 
 - Performance: no meaningful difference; all options parse one small file per
   module. Decided on the other tiers.
@@ -195,15 +202,14 @@ out of the workspace without extracting its tables.
   concern. B's ambiguous filename and C's shared-file contention both grow
   with module count.
 - Context fit: the decided crate analogy suggests a manifest per module as
-  the governance home (decision 1 remains a proposal), and master-codex
+  the governance home (decision 1), and master-codex
   modules are already self-contained
   top-level directories (table above). Option B is the natural fallback if
   the owner prefers zero new formats.
 
-**Open questions for the owner:** filename (`module.toml` or another name)?
-Required minimum keys (`name`, `version`; schema path or convention
-`schema.vdl` per module)? Does the root file keep the name `vdl.toml` when it
-becomes the workspace manifest?
+**Decided (owner, 2026-12-07):** `module.toml` per module carrying at least
+`name` and `version` (the canonical minimum of section 4); the root
+`vdl.toml` becomes the workspace manifest.
 
 ## 2. Mapping modules to package namespaces
 
@@ -242,43 +248,47 @@ an ID.
 
 **Option C: folder-only modules (no namespace coupling).** Modules are
 directories; package headers stay ad hoc. Trade-offs: gains zero new rules.
-It pays for losing the boundary that decisions 3 and 4 need: without a
-declared namespace there is no machine-checkable answer to "which module owns
-this ID", so undeclared cross-module use (decision 4) and ownership-based
-semver (decision 3) have nothing to key on.
+Three functions need separating here. Visibility is already enforced by
+closure boundaries alone: v1 detects undeclared use through the closure
+(transitive references are allowed, section 4), so option C loses nothing
+there. Diagnostics and the semver policy (decision 3) are what the mapping
+serves: without a declared namespace, no diagnostic can name the owning
+module, and the bump policy has no ownership key; bump enforcement itself
+does not exist in v1 under any option (bumps are author-declared, section
+3).
 
-**Recommendation: Option B**, with namespaces chosen per module so that each
-prefix actually discriminates that module's IDs without renames:
-`divine-alignment` → `soul.alignment`, `human-os` → `soul.human-os`,
-`dalil` → `soul.revelation`, and for `axiom` → `soul.axiom-zero` (the
-dot-boundary prefix that already contains every axiom-module ID seen above,
-from `soul.axiom-zero` itself down to its leaves). Declaring plain `soul` for
-the axiom module would make its containment check vacuous (every module here
-publishes under `soul.*`), which trades away exactly the ownership signal
-decisions 3 and 4 consume. Any later namespace cleanup stays an explicit,
-opt-in major bump executed with the prefix-closure rename (F14).
+**Owner decision (2026-12-07): Option B**, with namespaces chosen per module
+so that each prefix actually discriminates that module's IDs without
+renames: `divine-alignment` → `soul.alignment`, `human-os` →
+`soul.human-os`, `dalil` → `soul.revelation`, and for `axiom` →
+`soul.axiom-zero` (the dot-boundary prefix that already contains every
+axiom-module ID seen above, from `soul.axiom-zero` itself down to its
+leaves). Declaring plain `soul` for the axiom module would make its
+containment check vacuous (every module here publishes under `soul.*`),
+which trades away exactly the ownership signal decisions 3 and 4 consume.
+Any later namespace cleanup stays an explicit, opt-in major bump executed
+with the prefix-closure rename (F14).
 
 - Performance: A and B are both linear ID-prefix checks per load; C is
   cheapest but the difference is noise at knowledge-base scale.
-- Maintainability: B documents the contract where the compiler can enforce it;
-  A buys cleaner names at the cost of a repository-wide migration now and
-  churn on every future reorganization; C defers the cost to decision 4,
-  which cannot be enforced without it.
+- Maintainability: B documents the contract that diagnostics and the semver
+  policy key on; A buys cleaner names at the cost of a repository-wide
+  migration now and churn on every future reorganization; C keeps visibility
+  on closure boundaries but leaves every diagnostic or bump policy without
+  an owner to name. Bump enforcement itself is out of scope for v1 under
+  all options (author-declared bumps, section 3).
 - Context fit: current packages already cross module-name boundaries, and the
   coordinate citation convention (SKILL.md, read 2026-12-06, stale-path
   caveat above) pins `soul.revelation.*` IDs as stable handles; the decided
   input makes rename a major bump, so renames should be
   opt-in rather than the adoption path.
 
-**Open questions for the owner:** which axiom namespace, given the current
-IDs: `soul.axiom-zero` (works today, dot-boundary, no renames, but the
-namespace is named after one root entity, so a future axiom outside
-`axiom-zero` needs the namespace extended), `soul.axiom` (conceptually
-cleaner, but on dot boundaries it contains none of the current axiom IDs, so
-it needs either a substring-style check with lower precision or a rename
-sweep such as `soul.axiom-zero` → `soul.axiom.zero`, a major bump, mechanical
-via `src/rename.rs`)? Must namespaces be disjoint across modules
-(compiler-enforced uniqueness)?
+**Decided (owner, 2026-12-07):** declared mapping per module manifest,
+adopting the recommended prefixes above (the axiom namespace question was
+answered with `soul.axiom-zero`). Still open, recorded in the closing list:
+the namespaces for the two new types-only modules (`vocabulary`,
+`framework-contract`), and whether namespaces must be disjoint across
+modules (compiler-enforced uniqueness).
 
 ## 3. Semver for knowledge
 
@@ -302,12 +312,17 @@ instead of at resolution time.
 derives the ID set and declared schema from export JSON (F13) and enforces
 that the declared bump matches the observed changes. Trade-offs: gains an
 operational, testable contract and removes the guesswork. It pays for a new
-checker tool (proposal status: out of scope for this arc) and for edge cases
+checker tool (deferred; see the owner decision below) and for edge cases
 a mechanical diff cannot judge alone, such as whether an ambiguity-creating
-addition is minor or major (open questions below).
+addition is minor or major (recorded in the closing list).
 
-**Bump table** (a change in a dependency module, seen from a consumer; the
-same table is the policy behind both options):
+**Bump table** (a change in a dependency module, seen from a consumer).
+Three groups: rows 1-6 change the API surface (entity IDs, declarations,
+package prefixes) and are readable from a diff of two versions; rows 8-10
+are value edits with no surface change; rows 7 and 11 concern things
+outside the surface entirely and are author decisions. No machine bump
+check exists in v1: the table runs on author discipline and review, and the
+grouping only marks where a change would be visible, not what verifies it:
 
 | Change | Bump | Operational rule |
 |--------|------|------------------|
@@ -315,13 +330,13 @@ same table is the policy behind both options):
 | Remove an entity | major | ID set shrinks |
 | Change a `package` header that defines bare-declared IDs (F3) | major | ID set or namespace prefix changes |
 | Remove a type or field; narrow `ref` allowed types; un-`heading` or un-`compose` a field | major | declared schema shrinks or tightens; consumer documents stop validating (F15) |
-| Add an entity | minor (see open question) | ID set grows; consumers referencing the new ID only after adopting the version |
+| Add an entity | minor (see the closing list) | ID set grows; consumers referencing the new ID only after adopting the version |
 | Add a field; widen `ref` allowed types | minor | declared schema grows |
-| Add a build target | minor | outside the API surface (manifest only, decision 5); cannot break a referencing consumer, so minor under the surface rule |
+| Add a build target | minor | author decision, not surface-checked: outside the API surface (manifest only, decision 5); cannot break a referencing consumer |
 | Edit body, title, or passage text | patch | values change, surface unchanged |
 | Change audit metadata values (`sanad_status`, `grade_status`) | patch | values change, surface unchanged |
 | Correct a dalil locator (`locator`, `surah`) | patch | content correction; consumer output bytes change, nothing breaks |
-| Move files or folders (IDs unchanged) | patch | outside the API surface (sources and layout only); F6 keeps IDs unchanged and validation must stay green after the move |
+| Move files or folders (IDs unchanged) | patch | author decision, not surface-checked: outside the API surface (sources and layout only); F6 keeps IDs unchanged and validation must stay green after the move |
 
 Edge cases from the plan, made explicit:
 
@@ -334,7 +349,7 @@ Edge cases from the plan, made explicit:
   resolved to ambiguous when the dependency adds a matching ID; the compiler
   already reports this as a located ambiguity error at consumer build time
   (F4, "ambiguous; candidates"). Whether that edge should force minor to
-  major is an open question.
+  major stays in the closing list.
 - **Change body = patch**: rendered output changes, no reference can break.
 - **Change passage = patch**: same reasoning; typed passage entities follow
   the add/remove rules above when they appear or disappear.
@@ -344,25 +359,30 @@ Edge cases from the plan, made explicit:
   header edit that changes no ID is patch, but the safe operational rule is
   to check the ID set, not the header text.
 
-**Recommendation: Option B**, with Option A as the interim state if the
-checker tool is not approved: adopt the table above, anchored on the decided
-input (ID namespace = public API contract; rename = major), and define the
-surface diff over export JSON (F13) as the operational check once the
-`vdl module diff` tool is approved in a later arc.
+**Owner decision (2026-12-07): the bump table is adopted; the machine
+surface diff is deferred.** In v1 the table runs on author discipline and
+review: the module author states the bump per the table, with no mechanical
+check. Option A is the v1 mechanism; Option B's `vdl module diff` over
+export JSON (F13) stays recorded as the future tool that turns the table
+into an operational check. Consequence, stated as paid: until that tool
+exists, a wrong bump is caught by review, not by the compiler.
 
-- Performance: the surface diff is linear in entities per comparison;
-  negligible.
-- Maintainability: a machine-checkable surface replaces judgment calls;
-  authors stop guessing bumps and consumers can automate upgrade checks.
+- Performance: no runtime cost in v1; the deferred surface diff is linear
+  in entities per comparison.
+- Maintainability: a future-tool benefit, not v1: once the deferred surface
+  diff lands, a machine-checkable surface replaces judgment calls, authors
+  stop guessing bumps, and consumers can automate upgrade checks; in v1 the
+  same table runs on author discipline and review.
 - Context fit: the project already has the two ingredients: deterministic
   export (F13) and mechanical rename (F14), so both the bump definition and
   its enforcement path reuse existing behavior.
 
-**Open questions for the owner:** does an entity addition that creates a new
-wildcard-ambiguity for existing consumers bump minor or major? Should dalil
-locator corrections be patch (as proposed) or minor, since citations are the
-public handle of the dalil module? Should the compiler compute and enforce
-the bump in a later arc, or is author discipline enough for v1?
+**Decided (owner, 2026-12-07):** author-declared bumps in v1; the compiler
+neither computes nor enforces the bump in v1, and `vdl module diff` stays a
+future tool. Still open, recorded in the closing list: whether an entity
+addition that creates a new wildcard-ambiguity for existing consumers bumps
+minor or major, and whether dalil locator corrections are patch (as
+tabled) or minor.
 
 ## 4. Dependency resolution
 
@@ -405,8 +425,8 @@ runs intact, or nothing validates.
 Steps, each with its failure behavior:
 
 1. **Discover modules.** Enumerate the workspace's modules (identification
-   follows decision 1; the manifest-per-module shape is a proposal, not
-   decided). Failure: none beyond ordinary IO.
+   follows decision 1: `module.toml` per module). Failure: none beyond
+   ordinary IO.
 2. **Read manifests, build the dependency graph.** Each module manifest
    carries `name`, `version`, and `[dependencies]`. Failure behaviors: a
    dependency naming a module absent from the workspace errors with the
@@ -456,8 +476,7 @@ Steps, each with its failure behavior:
    validated closure (otherwise today's "no schema block found" error, F2,
    now keyed to the loaded set). A module that validates over its own
    closure with a manifest carrying `name` and `version` is *canonical*;
-   the term is a decided input, this operational definition is the
-   document's proposal (open question below). A failing module stops the
+   the definition is adopted (owner, 2026-12-07). A failing module stops the
    walk with its own diagnostics; later modules are not validated. The
    cost is stated as paid: validation runs once per module over its
    closure, so a shared dependency is re-parsed and re-validated for every
@@ -515,8 +534,8 @@ design.
 | Two modules require incompatible versions of one shared dependency | impossible in v1: one workspace holds one copy per module name, and a second copy collides on name and entity IDs (V2, F15) |
 | Module declares no schema block and no loaded module does either | "no schema block found" (F2), keyed to the loaded union |
 | Module declares no schema block, its dependencies carry the types | valid entity-only module (A.2) |
-| Entity used from a module outside the validated closure | fails at the referencing location: a bare reference errors in the loader (`src/project/loader.rs:239`, "no matching local entity or import"), while a dotted or quoted ID that survives name resolution reaches V8; see the direct-declaration open question below |
-| Dependency declared but never referenced across modules | warning by default; strict mode promotes it to an error (open question) |
+| Entity used from a module outside the validated closure | fails at the referencing location: a bare reference errors in the loader (`src/project/loader.rs:239`, "no matching local entity or import"), while a dotted or quoted ID that survives name resolution reaches V8; the direct-declaration rule is decided in the Decided block below |
+| Dependency declared but never referenced across modules | warning in v1 (decided 2026-12-07) |
 
 ### Portability as a design test (A.4)
 
@@ -528,10 +547,10 @@ succeed with no file outside that set. Anything the module needs beyond the
 set (for example a schema type declared in a module it did not declare)
 must surface as a missing-dependency error at step 2 or a validation error
 at step 3, never a silent pass. The set is exactly the module's declared
-dependency closure: type dependencies are declared in the manifest like any
-other dependency, so the portability set and the step 3 validation set are
-the same set. A future implementation slice demonstrates acceptance with
-this test.
+dependency closure, computed transitively: type dependencies are declared
+in the manifest like any other dependency, so the portability set and the
+step 3 validation set are the same set. A future implementation slice
+demonstrates acceptance with this test.
 
 ### Merged-model schema ownership (settled by the amendment)
 
@@ -549,22 +568,22 @@ the export contract prevents (F13). Cross-module type references need no
 special permission: a module's schema block may name a type declared by a
 dependency, because V13 runs over the closure after dependencies load.
 
-### Open questions for the owner
+### Decided remainders (owner, 2026-12-07)
 
-- Direct-declaration strictness (proposed, not decided): a module validates
-  over its transitive closure, so an entity from a transitively loaded
-  module resolves even for a module that declared only the intermediate
-  dependency. Should a module be allowed to reference only entities of
-  modules it declares directly (a provenance check keyed on decision 2's
-  namespace mapping), or is transitive availability the v1 rule?
-- Is the warning for declared-but-unused dependencies the right default,
-  with strict mode promoting it to an error?
-- Confirm the proposed operational definition of *canonical* (step 3): a
-  module that passed validation with a manifest carrying `name` and
-  `version`.
-- A lockfile is meaningless in v1 (one workspace, exact match, nothing to
-  select); it becomes relevant only once dependency sources can come from
-  outside the workspace (section 6, Option B). Confirm it stays out of v1.
+The four leftovers from the earlier draft are now rules:
+
+- Transitive references are allowed; the direct-declaration strictness
+  proposal is rejected. A module validates over its transitive closure, so
+  an entity from a transitively loaded module resolves even for a module
+  that declared only the intermediate dependency. No provenance check is
+  added in v1.
+- A declared-but-unused dependency is a warning in v1; no strict mode is
+  part of v1.
+- *Canonical* is adopted as tabled (step 3): a module that passed
+  validation with a manifest carrying `name` and `version`.
+- No lockfile in v1: one workspace, exact match, nothing to select. A
+  lockfile becomes relevant only once dependency sources can come from
+  outside the workspace (section 6, Option B).
 
 ### Recorded as future design, not v1
 
@@ -588,8 +607,7 @@ module's manifest (a module owns documents for its own entities); the
 workspace manifest keeps cross-module artifacts: graph/search-index outputs
 and the cross-module `cite_links` map. Trade-offs: gains local
 edit-where-content-lives, self-contained module addition, and a workspace
-that still sees all targets for link computation; consistent with the module
-standard's "at least one build target per module". It pays for targets living
+that still sees all targets for link computation. It pays for targets living
 in two places, and for the workspace build needing an aggregation and
 de-confliction pass (destination collision checks extended across module
 manifests, reusing `plan_destination`, F8).
@@ -611,7 +629,7 @@ different product, and a whole-workspace graph or search index would need
 re-aggregation anyway; the consumer story (decision 6) still requires one
 workspace-level build.
 
-**Recommendation: Option A.**
+**Owner decision (2026-12-07): Option A.**
 
 - Performance: one workspace build pass plans and renders everything as
   today; C duplicates rendering work and fragments the search index.
@@ -619,63 +637,37 @@ workspace-level build.
   B routes every module change through a shared file; C spreads one mental
   model (whole-project artifacts) across modules.
 - Context fit: matches the crate analogy (a crate owns its targets; the
-  workspace aggregates), the proposed manifest-per-module shape (decision 1,
-  still open), and the existing output convention
+  workspace aggregates), the decided manifest-per-module shape (decision 1),
+  and the existing output convention
   `vdl/dist/soul/<module>/<doc>.md` (module
   standard), while keeping the whole-project graph that consumers of
   `graph.json`/`search.json` expect today.
 
-**Dependency-only modules (no build target).** F7 requires at least one
-`[[build.markdown]]` target in every manifest, and the module standard gives
-each module at least one build target, yet dalil today owns none: the
-checked-in `vdl.toml` carries targets for the framework modules and for
-`soul.axiom-zero` but none for `dalil/`, and the module standard's own update
-records dalil as a registry-type module without composition, by design. As a
-formal dependency (decision 6) dalil therefore has no path under the current
-rules. Options:
+**Dependency-only modules (no build target), decided by the same review
+(controller change A, owner-approved 2026-12-07).** The library flag is
+dropped from the design: build targets are optional for every module, and a
+module with no target gets a warning, not an error. This replaces the "at
+least one build target per module" requirement and the whole dependency-only
+sub-question. How the earlier options fare: Option A's `kind = "library"`
+flag is rejected as unneeded machinery (no conditional manifest validation,
+no flag spelling to choose); Option B's forced target per module is
+rejected (it would invent an artifact the module design deliberately omits,
+as dalil and the two types-only modules show); Option C is rejected by the
+crate-like direction (registry modules must be able to be dependencies).
+One input stays quoted, not assumed: the module standard's update records
+dalil as a registry-type module without composition, "pola beda memang by
+design" (`F:\voidlight-codex\labs\projects\vdl\memory\module-standard.md`,
+update 2026-11-29), and under the decided rule dalil, `vocabulary`, and
+`framework-contract` simply carry no targets, with the compiler warning on
+target-less modules.
 
-**Option A: library modules (a flag relaxes the target requirement).**
-`module.toml` declares `kind = "library"` (or `targets = false`); the
-manifest parser accepts a library manifest with no targets, and workspace
-manifests may still declare targets rooted at the library's entities (as the
-`soul.axiom-zero` document target already exists at workspace level today).
-Trade-offs: gains a formal home for registry modules and keeps presentation
-optional; pays for conditional manifest validation (target rules depend on
-`kind`) and for libraries that cannot be read as finished documents except
-through ad hoc compose/export.
-
-**Option B: enforce a target for every module.** dalil must gain a target
-(for example a registry-index artifact listing its coordinates). Trade-offs:
-gains uniform validation with no conditional rules; pays for inventing an
-artifact the module design deliberately omits, and for a target nothing
-consumes today.
-
-**Option C: keep registry folders outside the module system.** dalil stays a
-plain project folder and cannot be declared as a dependency. Trade-offs:
-gains zero compiler work now; pays for breaking the consumer story (decision
-6) for exactly the module external frameworks most need, and for contradicting
-the crate-like direction decided for phase 2.
-
-**Recommendation: Option A.** Three tiers: performance is equal (manifest
-validation cost is unchanged); maintainability favors A because the rule
-stays a declaration in the module's own manifest instead of a special case
-keyed on folder identity; context fit favors A because the crate analogy (a
-library crate has no run target) is the decided direction for phase 2. One
-input is quoted, not assumed: the module standard's update records dalil as
-a registry-type module without composition, "pola beda memang by design"
-(`F:\voidlight-codex\labs\projects\vdl\memory\module-standard.md`, update
-2026-11-29), while its main bullet gives every module at least one build
-target. Reading that pair as a formal library-module exception is this
-document's proposal and waits for the owner's decision.
-
-**Open questions for the owner:** when two module manifests claim the same
-output path, who wins (build error proposed)? Does `out_dir` stay
-workspace-relative (`vdl/dist`) with module outputs placed under
-`soul/<module>/`, or does each module get its own `out_dir`? Do graph targets
-ever need a module-scoped variant, or is whole-workspace the only mode? Which
-library flag spelling, `kind = "library"` or `targets = false`? Does the
-owner confirm the formal library-module exception for dalil (quoted input
-above), so registry modules can become dependencies?
+**Still open, recorded in the closing list:** when two module manifests
+claim the same output path, who wins (build error proposed)? Does `out_dir`
+stay workspace-relative (`vdl/dist`) with module outputs placed under
+`soul/<module>/`, or does each module get its own `out_dir`? Do graph
+targets ever need a module-scoped variant, or is whole-workspace the only
+mode? These three were asked alongside the six decision points and are not
+covered by them.
 
 ## 6. Consumer story
 
@@ -704,9 +696,10 @@ pinning of those artifacts, and nothing can prove the published artifact
 matches the dependency repository's HEAD (that requires a separate
 reproducible-build promise outside this design's scope).
 
-**Recommendation:** Option A for v1 (it is the example below); Option B once
-version sourcing is decided (section 4's future note). The two share the
-same ordered validation; B changes only where the loaded sources come from.
+**Owner decision (2026-12-07): Option A for v1** (it is the example below).
+Option B stays recorded as the future path, available once version sourcing
+is decided (section 4's future note). The two share the same ordered
+validation; B changes only where the loaded sources come from.
 
 The example module is `tazkiyah-journal`, a reflective framework owned
 outside master-codex (hypothetical; no such module exists there today), with
@@ -734,12 +727,24 @@ vocabulary = "1.0"          # the vocabulary module: owns artifact, synthesis, a
 [[build.markdown]]
 root = "tazkiyah.journal.tazkiyah-cycle"
 output = "tazkiyah/tazkiyah-cycle.md"
-number_headings = true
 cites = "link"
 cite_links = true
 ```
 
-**Source side.** One of its files:
+**Module side.** `dalil/module.toml` (excerpt; the module owns the documents
+for its own entities, decision 5), where the dalil coordinate is registered:
+
+```toml
+name = "dalil"
+version = "1.0"
+namespace = "soul.revelation"
+
+[[build.markdown]]
+root = "soul.revelation.quran.13.28"
+output = "dalil/quran-13-28.md"
+```
+
+**Source side.** One consumer file, two entities:
 
 ```vdl
 package tazkiyah.journal
@@ -748,14 +753,24 @@ import soul.revelation.quran.55.33 as ar-rahman
 
 framework tazkiyah-cycle {
     title "Tazkiyah Cycle: A Weekly Reflection Protocol"
+    version "0.3.0"
     based_on [axiom-zero]
     grounded_in [ar-rahman]
+    includes [tazkiyah-reading-list]
     body {
-        Weekly journaling loop grounded in the existence boundary
-        and the proof of divine assistance.
+        Weekly journaling loop grounded in the existence boundary.
     }
 }
+
+artifact tazkiyah-reading-list {
+    title "Tazkiyah Reading List"
+    cites [soul.revelation.quran.13.28, ar-rahman]
+}
 ```
+
+This example was rendered with the real compiler (validated and compiled on
+2026-12-09; the render evidence, including exact commands and output, is in
+`docs/plans/crates-phase2/report-cadence-amend1.md`, section Delta 12).
 
 Type correctness of the example, checked against the content read this arc:
 `based_on` points at an axiom-typed entity, and `axiom-zero.vdl` declares
@@ -777,7 +792,18 @@ discipline; caveat above). The one-level wildcard `soul.axiom-zero.*` would
 only ever build candidates like `soul.axiom-zero.<name>`, never
 `soul.axiom-zero` itself (F5; `resolve_short_name` forms wildcard candidates
 as `target.name`). Both names resolve through the explicit-import precedence
-(F5).
+(F5). The second entity instantiates `artifact`, the type owned by
+`vocabulary`: the consumer adds no type declaration of its own, the type
+arrives through its declared dependency, and against the real schema its
+only required field is `title` (`schema.vdl`, verified 2026-12-07: `field
+"title" text heading`; its `cites` field is `field "cites" ref "revelation"
+cite optional`, so the two coordinates are valid values for it). The
+consumer's `includes` field is `ref "artifact" compose`, which composes the
+reading list into the cycle document as a child, and that composition is
+what puts the reading list's `cites` field on the cite path. The two cited
+coordinates are both real dalil entities: `dalil/quran/13/28.vdl` declares
+`revelation 28` under `package soul.revelation.quran.13`, and
+`dalil/quran/55/33.vdl` declares `revelation 33` (surah Ar-Rahman).
 
 **Resolution side.** `vdl compile` on the workspace containing both
 dependency modules and the consumer:
@@ -785,10 +811,13 @@ dependency modules and the consumer:
 1. Manifests are read and the graph is built: `tazkiyah-journal` declares
    framework-contract, `axiom`, `dalil`, and `vocabulary`,
    the type dependencies following the decided layered ownership (content
-   convention section); there is no cycle, and every requirement matches
+   convention section); declaring all four directly is this example's
+   choice, not a requirement, since transitive availability would also
+   satisfy the rule; there is no cycle, and every requirement matches
    the workspace module's declared version exactly, so the walk may proceed
-   (section 4, step 2). All five carry manifests with name and version, so
-   all are canonical (proposed definition, section 4).
+   (section 4, step 2). All five carry manifests with `name` and `version`
+   (the canonical minimum); the canonical status is granted per module
+   after it passes validation over its closure in the next step.
 2. The walk validates in topological order with earlier modules kept loaded
    (section 4, step 3), following the type graph: `dalil` first (owns
    `revelation` and `audit_note`, depends on nothing), then the middle
@@ -810,25 +839,76 @@ dependency modules and the consumer:
    with the one full-union validation pass on top; the build then plans all
    targets and writes only after everything renders (F8).
 
-**Output side.** The workspace build plans all targets and writes only after
-everything renders (F8). The consumer's target renders root
+**Output side, verified against a real render.** This exact example was
+validated and compiled with the compiler built from this repository
+(validate: "5 files, 5 entities", no errors; compile wrote two targets).
+Render evidence with commands and full output lives in the Delta 12 section
+of `docs/plans/crates-phase2/report-cadence-amend1.md`. Every claim below
+cites the rendered file and line.
+
+`dist/tazkiyah/tazkiyah-cycle.md` renders root
 `tazkiyah.journal.tazkiyah-cycle` (the file's package plus the entity's
-local name, F3). For cite rendering the example picks `cites = "link"` with
-`cite_links = true`: any `cite`-flagged field (a schema flag on ref fields)
-renders its targets' IDs, and a target that is also a registered Markdown
-target root additionally renders as a relative Markdown link into that
-target (F9: the link map is keyed by target root and consumed only in
-`Link` mode; `cites = "short"` would render heading text and ignore the
-map, F12). In this workspace, for instance, a cite pointing at
-`soul.axiom-zero` links into the existing `soul/axiom/axiom-zero.md` target
-registered in master-codex `vdl.toml`, while a cite pointing at
-`soul.revelation.quran.55.33` renders as a plain ID unless a dalil target is
-registered, which Option A of section 5's dependency-only discussion leaves
-open. The frontmatter carries the full IDs and the non-composed reference
-lists (F11). `export --root tazkiyah.journal.tazkiyah-cycle` gives the site
-the recursive composition closure as deterministic JSON (F13); graph and
-search-index artifacts remain whole-workspace outputs owned by the workspace
-manifest (decision 5).
+local name, F3). Rendered lines 1-10 are the frontmatter: `id` (line 2),
+`type` (line 3), the heading field `"title"` (line 4), the text field
+`"version"` (line 5), and the non-composed reference lists `"based_on"`
+(lines 6-7) and `"grounded_in"` (lines 8-9). `based_on` and `grounded_in`
+are ref fields with no `cite` flag, so the renderer puts them only here,
+in the frontmatter reference list (F11), and nowhere else: the rendered
+document contains no cite link for them. Line 12 is the `# ` heading from
+the heading field, line 14 the body, line 16 the compiler-inserted
+separator, and line 18 the `## ` heading of the composed child.
+
+Line 20 is where cite links come from:
+
+`**Cites:** [soul.revelation.quran.13.28](../dalil/quran-13-28.md),
+soul.revelation.quran.55.33`
+
+The composed child `tazkiyah-reading-list` carries the cite-flagged field
+(`artifact.cites`, `schema.vdl`), and because it is composed as a child
+through the `includes` compose field, it passes through `entity_preamble`
+(`src/codegen/compose.rs:221-227`: the preamble runs only for non-root
+entities; the `cite` check is inside `entity_preamble`, :582-590), which
+emits the `**Cites:**` line through the cite path. Within that line the two
+coordinates render differently, exactly as registered in the render:
+`soul.revelation.quran.13.28` has a registered Markdown target (under
+decision 5 that target belongs to `dalil/module.toml`, the module that owns
+the entity; the rendered fixture registered it in the flat `vdl.toml`), so
+it renders as the relative link `../dalil/quran-13-28.md` (F9: the link map
+is keyed by target root and consumed only in `Link` mode), while `ar-rahman`
+(`soul.revelation.quran.55.33`) has no registered target and renders as a
+plain ID.
+
+Renderer-tool caveat, stated once: today's compiler builds the link map
+from a single manifest (`src/project/build.rs:521-547`, verified
+2026-12-09), and the flat `vdl.toml` in the rendered fixture is the
+renderer's tool, not a test of cross-manifest aggregation; a link map
+across several module manifests is module-era behavior, untested.
+
+Three claims in this subsection are code-checked, not render-checked. With
+`cites = "short"` the cite renders the target's heading when it has one and
+falls back to the plain ID otherwise, and the dalil entities in this
+fixture have no heading, so `short` would render plain IDs here (F12,
+`cite_target` in `src/codegen/compose.rs`). With `cites = "none"` no cite
+line renders at all (`entity_preamble` skips the cite loop when the mode is
+`None`). And the `export --root` claim below is checked against
+`src/export/`, not against this render.
+
+The second rendered file, `dist/dalil/quran-13-28.md`, is the registered
+dalil target itself: its rendered lines 1-4 are only the frontmatter `id`
+and `type` (every `revelation` field is optional in `schema.vdl`, and this
+entity supplies no fields), with no reference lists and no body. One
+marking for the record: today's master-codex `vdl.toml` has no dalil target
+at all (45 targets, none under `soul.revelation.*`), so the registered
+dalil target in this example is the migration's future state made concrete,
+not a description of today's content.
+
+The cycle output's frontmatter (rendered lines 1-10) carries the full IDs
+and the non-composed reference lists (F11); the dalil output's frontmatter
+carries only `id` and `type`, as shown. `export --root
+tazkiyah.journal.tazkiyah-cycle` (code-checked, not render-checked) gives
+the site the recursive composition closure as deterministic JSON (F13);
+graph and search-index artifacts remain whole-workspace outputs owned by
+the workspace manifest (decision 5).
 
 **What a major bump feels like.** If `dalil` ships `2.0.0` that relocates its
 namespace (major per section 3, executed with the prefix-closure rename,
@@ -901,8 +981,10 @@ Consequences, stated as paid:
   owner confirmed (2026-12-06) that human-os is meant to be axiom-based, so
   the edge is a design confirmation; its missing `based_on` today is a
   content gap recorded as follow-up below.
-- Every module manifest must declare the type dependencies it needs, and
-  the portability test (A.4) uses exactly that same declared set.
+- Every module manifest declares dependencies so that its closure holds
+  every type its content needs, directly or transitively (forced direct
+  declaration is rejected; owner 2026-12-07), and the portability test
+  (A.4) uses exactly that same declared set.
 - Content migration peels today's root `schema.vdl` down to exactly one
   owner per type (four schema blocks at the end: dalil, vocabulary, axiom,
   framework-contract); the peel-from-the-root order with each step's manifest
@@ -936,54 +1018,73 @@ inquiry's module sits the unity under a part. The decided names:
 `vocabulary` for the middle module, `framework-contract` for the top
 module (both 2026-12-07).
 
-## Decisions requested from the owner
+## Decisions taken (owner, 2026-12-07) and what remains open
 
-Decided by the 2026-12-06 amendment, no longer requested here: the
-domain-agnostic machinery with its guard test (A.5), type ownership per
-declaring module with the single-owner union and duplicate-type errors
-naming both modules (A.3), optional schema blocks per module with at least
-one per loaded chain (A.1, A.2), portability as the design test of section
-4 (A.4), and exact version matching with no resolver or requirement grammar
-in v1 (C). Decided with it, on the content side: layered type ownership
-(option b), and the confirmation that human-os is meant to be axiom-based
-(content convention section). Still open from section 4: direct-declaration
-strictness, the unused-dependency warning default, the operational
-definition of canonical, and the lockfile.
+All six decision points are decided. Earlier decisions stand: the 2026-12-06
+amendment (the domain-agnostic machinery with its guard test (A.5), type
+ownership per declaring module with the single-owner union and
+duplicate-type errors naming both modules (A.3), optional schema blocks per
+module with at least one per loaded chain (A.1, A.2), portability as the
+design test of section 4 (A.4), and exact version matching with no resolver
+or requirement grammar in v1 (C)), the layered type ownership (option b)
+and the human-os confirmation, and the framework owner with module names
+(content convention section). The owner adopted the six recommendations
+with two controller changes: the library flag is dropped (build targets
+optional, warning on a target-less module; section 5), and the two
+non-surface bump-table rows are marked author decisions (section 3).
 
-1. Manifest shape: adopt per-module `module.toml` with the root `vdl.toml`
-   as the workspace manifest? (Recommendation: yes; section 1, Option A.)
-2. Namespace: adopt a declared namespace mapping in the module manifest
-   (`divine-alignment` → `soul.alignment`, `human-os` → `soul.human-os`,
-   `dalil` → `soul.revelation`, `axiom` → `soul.axiom-zero`) instead of
-   enforcing module-name prefixes? (Recommendation: yes; section 2, Option
-   B.)
-3. Semver: adopt the bump table (rename/remove/package/schema narrowing =
-   major; additive = minor; content edits = patch) and an export-derived
-   surface diff as the operational check? (Recommendation: yes; section 3.)
-4. Resolution remainders: decide direct-declaration strictness, the
-   unused-dependency warning default, the operational definition of
-   canonical, and the lockfile-out-of-v1 confirmation? (The approved core
-   is recorded in section 4; these four are its leftovers.)
-5. Build targets: module-owned Markdown/TOC targets, workspace-owned graph,
-   search index, and cross-module cite links, with dependency-only modules
-   formalized through a library flag? (Recommendation: yes; section 5, split
-   ownership, and its dependency-only subsection.)
-6. Consumer story: confirm in-workspace consumers for v1 (cross-repo after
-   version sourcing is decided) and the `tazkiyah-journal` example as the
-   intended consumer shape? (Recommendation: yes; section 6, Option A.)
-7. Content convention (recorded in the master-codex content standard, not
-   in the compiler): layered type ownership and the framework owner
-   (option ii) are decided, as are the module names (`vocabulary`,
-   `framework-contract`); still open with the owner: the dead-surface
-   calls, per `docs/plans/crates-phase2/schema-inventory.md`.
+1. Manifest: `module.toml` per module; the root `vdl.toml` becomes the
+   workspace manifest; a module manifest carries at least `name` and
+   `version`. (Section 1, Option A.)
+2. Namespace: declared mapping in the module manifest (`divine-alignment` →
+   `soul.alignment`, `human-os` → `soul.human-os`, `dalil` →
+   `soul.revelation`, `axiom` → `soul.axiom-zero`), not forced module-name
+   prefixes. (Section 2, Option B.)
+3. Semver: the bump table is adopted (rename/remove/package/schema
+   narrowing = major; additive = minor; content edits = patch); the
+   surface diff is deferred, so v1 runs on author-declared bumps with
+   review, and `vdl module diff` stays a future tool. (Section 3.)
+4. Resolution: transitive references allowed and direct-declaration
+   strictness rejected; declared-but-unused dependencies warn; canonical =
+   a module that passed validation with a manifest carrying `name` and
+   `version`; no lockfile in v1. (Section 4.)
+5. Build targets: split ownership. Markdown and TOC targets are
+   module-owned; graph, search index, and cross-module cite links are
+   workspace-owned. (Section 5, Option A; plus controller change A:
+   targets optional, warning on a target-less module, library flag
+   dropped.)
+6. Consumer: in-workspace consumers for v1; cross-repo consumers stay a
+   recorded future path, available once version sourcing is decided.
+   (Section 6, Option A.)
+
+Still open after the six decisions, in three groups:
+
+- Compiler-side sub-questions the six decisions do not cover: namespaces
+  for `vocabulary` and `framework-contract` and whether namespaces must be
+  disjoint across modules (section 2); whether a wildcard-ambiguity-
+  creating entity addition bumps minor or major and whether dalil locator
+  corrections are patch or minor (section 3); destination conflicts,
+  `out_dir` layout, and module-scoped graph variants (section 5).
+- Content-standard decisions (master-codex, not the compiler): keep or drop
+  the dead schema surface (`revelation.notes`, the `framework` compose
+  arm), and whether local revelation passages in axiom, divine-alignment,
+  and universal-inversion duplicate dalil text that should be cited
+  instead.
+- Content follow-up (owner-confirmed): human-os does not supply `based_on`
+  yet; the fix goes through the content standard, not the compiler.
+- Answered by existing rules, no decision needed: where the schema block
+  lives (inside its owning module, any file of that directory, `schema.vdl`
+  as a naming convention, at most one per module; the workspace root holds
+  none after migration (section 1, following from A.1 and A.2).
 
 ## Impact on the next arc
 
-- The approved direction (amendment A-D) is binding for design now; the
-  remaining decisions above gate the compiler implementation that follows.
+- All six decision points are decided (owner, 2026-12-07); the compiler
+  implementation that follows is gated only by the remaining open items,
+  which are content-side decisions and narrow sub-questions.
 - Per-module schema blocks are a prerequisite of ordered module validation;
   master-codex holds a single `schema.vdl` at the root today (F1, F2), so
-  the schema split proposed in
+  the schema split recorded in
   `docs/plans/crates-phase2/schema-inventory.md` is content migration in
   master-codex that accompanies or precedes compiler work.
 - Decision 2 determines whether any renames are needed before modules can

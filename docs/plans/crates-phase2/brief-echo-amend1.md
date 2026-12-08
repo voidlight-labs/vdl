@@ -196,3 +196,175 @@ module types-only tercantum di inventaris; aturan discovery ada di seksi 1
 dan step 3 seksi 4.
 
 Report: format sama seperti seksi Report di atas.
+
+## Re-review 6 (2026-12-07) - Delta 9
+Siklus: 1/3 (dispatch atas keputusan enam decision point). Reviewer baru,
+independen.
+Snapshot: working tree di atas commit 400cd06 setelah Delta 9 di
+brief-cadence-amend1.md. Baca tambahan: seksi Delta 9 di brief implementasi
+dan di report.
+
+Yang dinilai: (a) keenam keputusan owner tercermin benar dan hanya itu yang
+berlabel diputuskan; dua perubahan controller (flag library dihapus; dua
+baris tabel bump ditandai keputusan author) tertulis sesuai Delta 9;
+(b) konsistensi internal: tidak ada bagian yang masih menyatakan hal
+sebaliknya dari keputusan (mis. masih mengusulkan flag library, masih
+menawarkan surface diff sebagai mekanisme v1, masih menyebut salah satu
+decision point sebagai proposal); opsi yang ditolak tetap tercatat sebagai
+alternatif; (c) sub-pertanyaan yang masih terbuka memang tidak terjawab oleh
+keenam keputusan dan ditulis apa adanya, bukan ditutup dengan asumsi;
+(d) perubahan aturan "build target opsional" konsisten dengan seksi 4 dan 5;
+(e) klaim compiler tidak berubah salah; (f) tidak ada perubahan di luar
+Delta 9.
+
+Verifikasi controller yang sudah jalan: header Status menyebut design
+decision record; grep "proposal" tersisa satu hit yang benar ("proposal is
+rejected"); seksi 5 memuat perubahan A.
+
+Catatan controller untuk dinilai: desain.md sekitar baris 102 (opsi C di
+seksi 1) masih menulis "a formal library-module rule is proposed in section
+5 and waits for the ...". Nilai apakah itu sisa kalimat yang bertentangan
+dengan perubahan A atau cukup sebagai deskripsi opsi yang ditolak.
+
+Report: format sama seperti seksi Report di atas.
+
+## Re-review 7 (2026-12-07) - Delta 10
+Siklus: 2/3. Reviewer baru, independen.
+Snapshot: working tree di atas commit 400cd06 setelah Delta 10 di
+brief-cadence-amend1.md. Baca tambahan: seksi Delta 10 di brief implementasi
+dan di report; Re-review 6 di echo-review-amend1.md.
+
+Yang dinilai: (a) W1-W7 tertutup; (b) dokumen kini konsisten dengan keenam
+keputusan owner di seluruh bagiannya, bukan hanya di daftar keputusan:
+contoh consumer (canonical setelah validasi), contoh build (target Markdown
+milik module), tabel bump (tiga kelompok, tanpa cek mesin v1), aturan target
+opsional, letak schema block; (c) jawaban controller untuk W5 (letak schema
+block sebagai konsekuensi A.1/A.2) sahih menurut aturan dokumen sendiri dan
+tidak bertentangan dengan aturan lain; (d) sisa terbuka dikelompokkan benar;
+(e) tidak ada perubahan di luar Delta 10.
+
+Verifikasi controller yang sudah jalan (bukan pengganti review lo):
+- grep "waits for the owner", "proposed definition", "promotes" = 0 di
+  dokumen desain dan inventaris; em dash 0.
+- Contoh consumer kini memberi status canonical setelah validasi closure.
+- Tabel bump punya pengantar tiga kelompok dan pernyataan tanpa cek mesin.
+- Dua hal yang kutemukan sendiri dan minta dinilai beratnya:
+  1. desain.md:369, blok Maintainability rekomendasi seksi 3, masih menulis
+     "a machine-checkable surface replaces judgment calls", dibungkus
+     presen tense, padahal cek mesinnya ditunda.
+  2. desain.md:91 dan :100, Decided inputs, masih menyebut "at least one
+     build target" sebagai bagian dari standar modul; nilai apakah itu
+     kutipan historis yang sah atau bertentangan dengan keputusan target
+     opsional.
+
+Report: format sama seperti seksi Report di atas.
+
+## Re-review 8 (2026-12-07) - Delta 11, siklus 3/3
+Siklus: 3/3, siklus terakhir. Reviewer baru, independen.
+Snapshot: working tree di atas commit 400cd06 setelah Delta 11 (dokumen
+desain 1066 baris, inventaris 483 baris). Baca tambahan: seksi Delta 11 di
+brief implementasi dan di report; Re-review 7 di echo-review-amend1.md.
+
+Yang dinilai: (a) X1 dan X2 tertutup, X3-X6 tertutup; (b) kedua entity
+contoh valid terhadap schema nyata master-codex (field wajib terisi, tipe
+referensi cocok, nama yang dipakai memang direferensikan lewat import);
+(c) setiap klaim render di sisi output menyebut field dan flag yang
+menghasilkannya, dan cocok dengan src/codegen/compose.rs; asumsi bahwa
+`soul.revelation.quran.13.28` adalah target Markdown terdaftar dinyatakan
+sebagai asumsi (hari ini vdl.toml master-codex tidak mempunyai target
+dalil); (d) tidak ada kalimat yang mewajibkan deklarasi langsung; (e) tidak
+ada perubahan di luar Delta 11.
+
+Verifikasi controller yang sudah jalan (bukan pengganti review lo):
+- `framework` di schema.vdl: hanya `version` dan `title` yang wajib; contoh
+  kini mengisi keduanya. `artifact`: hanya `title` wajib.
+- Flag `cite` hanya ada di lima field `cites`; `based_on` dan `grounded_in`
+  tidak berflag.
+- `dalil/quran/13/28.vdl` ada; tidak ada target dalil di vdl.toml.
+- grep "must declare" = 0 di kedua dokumen.
+
+Ini review terakhir siklus enam keputusan. Pisahkan gate verdict (PASS/FAIL)
+dari sisa Minor; verdict FAIL dilaporkan ke owner sebagai sisa, tanpa
+siklus berikutnya. Report: format sama seperti seksi Report di atas.
+
+## Re-review 9 (2026-12-09) - Delta 12, siklus 4/4 (exception owner)
+Siklus: 4/4, exception disetujui owner. Siklus terakhir; reviewer baru,
+independen.
+Snapshot: working tree di atas commit 400cd06 setelah Delta 12 (desain 1088
+baris, inventaris 485 baris, report 1012 baris). Baca tambahan: seksi Delta
+12 di brief implementasi dan di report (memuat perintah, sumber, dan output
+render); Re-review 8 di echo-review-amend1.md.
+
+Izin tambahan khusus untuk review ini: membaca project render implementer di
+`%LOCALAPPDATA%\Temp\vdl-consumer-example` (baca saja), menjalankan
+`cargo build --quiet` di repo compiler (menulis hanya ke `target/`), dan
+menjalankan binary `vdl` pada salinan project itu di direktori temp MILIK LO
+sendiri. Semua larangan lain tetap: tidak menulis di repo compiler, di
+master-codex, atau di project temp milik implementer.
+
+Yang wajib lo kerjakan sendiri (bukan membaca laporan):
+1. Salin project render implementer ke direktori temp milik lo. Verifikasi
+   `schema.vdl` di sana identik dengan `F:\voidlight-master-codex\schema.vdl`.
+   Jalankan `vdl validate` dan `vdl compile`. Bandingkan output lo dengan
+   potongan output yang dikutip di report Delta 12 dan di dokumen desain.
+2. Nilai setiap klaim render di "Output side" seksi 6 terhadap output lo:
+   nomor baris, isi frontmatter, baris cite, link relatif versus ID polos.
+   Tandai klaim yang TIDAK ditunjukkan oleh render (mis. perilaku
+   `cites = "short"` dan `cites = "none"`, `export --root`) dan nilai apakah
+   klaim itu ditandai sebagai tidak dirender atau diverifikasi terhadap
+   kode.
+
+Yang dinilai: (a) Y1 dan Y2 tertutup, Y3 dan Y4 tertutup; (b) kedua entity
+contoh valid dan output nyata sama dengan dokumen; (c) klaim yang tidak
+dirender ditandai; (d) label graf inventaris dan prosedur A.4 kini
+konsisten dengan tepi manifest yang ditulis migrasi dan dengan closure
+transitif; (e) tidak ada perubahan di luar Delta 12; tidak ada perubahan
+kode, test, atau config di repo; (f) laporan implementer jujur soal
+kejadian heredoc yang terpotong dan perbaikannya.
+
+Verifikasi controller yang sudah jalan (bukan pengganti render lo):
+`vdl validate` = 5 file 5 entity tanpa error; compile menulis dua target;
+`cycle.md` baris 1-20 dan `quran-13-28.md` baris 1-4 sama dengan yang
+diklaim dokumen; `schema.vdl` project temp identik dengan master-codex;
+repo compiler hanya berubah di enam file dokumen arc ini.
+
+Pisahkan gate verdict (PASS/FAIL) dari sisa Minor. Verdict FAIL dilaporkan
+ke owner sebagai sisa, tanpa siklus berikutnya. Report: format sama seperti
+seksi Report di atas; sertakan perintah dan potongan output render lo.
+
+## Re-review 10 (2026-12-09) - Delta 13, exception tambahan owner
+Siklus: exception tambahan yang disetujui owner. Siklus terakhir; reviewer
+baru, independen.
+Snapshot: working tree di atas commit 400cd06 setelah Delta 13 (desain 1112
+baris, inventaris 492 baris, report 1092 baris). Baca tambahan: seksi Delta
+13 di brief implementasi dan di report; Re-review 9 di
+echo-review-amend1.md.
+
+Izin sama seperti Re-review 9 (baca project render implementer, build ke
+`target/`, jalankan binary di temp milik lo). Mengulang render tidak wajib
+untuk delta ini karena sumber dan manifest fixture tidak berubah; lakukan
+hanya kalau lo perlu memastikannya.
+
+Yang dinilai: (a) D12-1 sampai D12-5 tertutup; (b) cuplikan manifest contoh
+konsisten dengan keputusan 5: consumer hanya memiliki target entity-nya,
+target dalil ada di cuplikan `dalil/module.toml`; tidak ada kalimat lain
+yang menyatakan atau menyiratkan sebaliknya; caveat bahwa `vdl.toml` datar
+hanya alat renderer dan link map lintas manifest belum teruji tertulis dan
+akurat terhadap src/project/build.rs; (c) cuplikan sumber entity dan kutipan
+output render tidak berubah dari yang diverifikasi di Re-review 9; (d) graf
+inventaris hanya memuat tepi langsung yang ditulis migrasi, dan yang
+transitif atau yang baru diharapkan dipisahkan; (e) klaim `short`, `none`,
+`export --root` ditandai cek kode saja, dengan fallback dan klaim frontmatter
+yang benar; (f) self-check di report memakai satuan hit dan cocok dengan
+snapshot final; catatan heredoc dilabeli rekonstruksi; (g) tidak ada
+perubahan di luar Delta 13; tidak ada perubahan kode, test, atau config.
+
+Verifikasi controller yang sudah jalan (bukan pengganti review lo):
+cuplikan `tazkiyah-journal/module.toml` kini hanya berisi target
+`tazkiyah-cycle`; cuplikan `dalil/module.toml` berisi target
+`soul.revelation.quran.13.28`; sumber entity di dokumen identik dengan
+`tazkiyah.vdl` di project temp; graf inventaris delapan baris dengan
+human-os hanya ke framework-contract dan dalil.
+
+Pisahkan gate verdict (PASS/FAIL) dari sisa Minor. Report: format sama
+seperti seksi Report di atas.

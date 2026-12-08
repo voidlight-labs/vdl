@@ -244,3 +244,159 @@ Tidak ada temuan Critical atau Important. Tiga Minor.
 | V3 | Minor | design.md:12 | `revised 2026-12-07` pada field Date tidak tercantum di daftar koreksi controller. |
 
 Klaim migrasi hijau tetap penalaran dari aturan tertulis, bukan hasil eksekusi.
+
+## Re-review 6 (2026-12-07) - Delta 9
+
+> Ditulis controller dari respons Echo ketujuh (reviewer fresh) apa adanya.
+
+**Status:** DONE_WITH_CONCERNS. **Gate verdict:** FAIL.
+Keenam keputusan sudah masuk, tapi desain belum aman dijadikan kontrak
+implementasi: contoh consumer dan beberapa bagian penjelasan masih
+mengarahkan implementer ke perilaku yang berbeda dari keputusan owner.
+
+### Findings
+
+| # | Severity | file:line | Alasan |
+|---|---|---|---|
+| W1 | Important | design.md:90-103, 588-597, 630-646 | Baris 102 bilang aturan library masih diusulkan dan menunggu owner. Opsi split yang sudah dipilih masih mengutip "minimum satu target" sebagai keunggulan. |
+| W2 | Important | design.md:460-463, 565-566, 762-769 | Contoh consumer menyebut semua module canonical di langkah baca manifest, sebelum validasi, dan masih menulis "proposed definition". Canonical baru setelah lolos validasi atas closure. |
+| W3 | Important | design.md:588-591, 790-808, 946-950 | Contoh build v1 masih mendapat target Markdown axiom dari root `vdl.toml`, padahal keputusan v1 memindahkan target ke pemilik module. Rujukan ke opsi library lama di :803-804 sudah tidak berlaku. |
+| W4 | Important | design.md:308-324, 347-368 | Pengantar tabel bilang baris selain dua yang ditandai "machine-checkable". Edit body, audit metadata, dan locator bisa punya surface identik sebelum dan sesudah. Jangan menyiratkan ada cek mesin v1. |
+| W5 | Important | design.md:205-207, 423-431, 955-966 | Diff menghapus pertanyaan letak schema (path vs konvensi `schema.vdl`) tanpa keputusan atau penjelasan. |
+| W6 | Minor | design.md:239-259, 265-268, 520-521, 558-564, 955-966 | Alasan namespace masih bilang butuh mapping untuk mendeteksi "undeclared cross-module use", padahal v1 membatasi lewat closure. Tabel bilang strict mode "promotes" jadi error, blok keputusan bilang "may promote". Label "none of them compiler decisions" terlalu luas. |
+| W7 | Minor | report-cadence-amend1.md:611-621; schema-inventory.md:132-134, 354 | Self-check terlalu luas: sembilan baris "open" di desain; grep "proposal" melewatkan "proposed definition". Rujukan inventaris ke "library-module discussion" perlu menyebut aturan target opsional. |
+
+Catatan proses: koreksi desain :10-12, 167-170 dan report Delta 8 ada di
+luar daftar eksplisit Delta 9 (penutupan V1-V3 Re-review 5, dideklarasikan
+implementer); controller meratifikannya.
+
+## Re-review 7 (2026-12-07) - Delta 10
+
+> Ditulis controller dari respons Echo (reviewer fresh, setelah dua percobaan
+> mati karena gateway API mati) apa adanya.
+
+**Status:** DONE_WITH_CONCERNS. **Gate verdict:** FAIL.
+Contoh consumer v1 gagal validasi karena field wajib tidak diisi. Setelah
+dibetulkan pun, kedua referensinya tidak menghasilkan cite link seperti yang
+digambarkan di contoh output.
+
+### Status temuan Re-review 6
+
+W1 tertutup. W2 tertutup untuk timing canonical (contoh tetap gagal karena
+X1). W3 tertutup untuk ownership, belum untuk contoh utuh (X2). W4 tertutup
+di tabel (sisa di X3). W5 tertutup. W6 sebagian (sisa X4, X6). W7 sebagian
+(sisa X5).
+
+### Findings
+
+| # | Severity | file:line | Alasan |
+|---|---|---|---|
+| X1 | Important | design.md:732-745, 778-794; master-codex `schema.vdl:2-9`; `src/validator/schema.rs:408-417` | `framework tazkiyah-cycle` tidak mengisi `version`. Schema mendeklarasikan `field "version" text` tanpa `optional`; V6 menolak field wajib yang kosong. Diverifikasi controller terhadap `schema.vdl`. |
+| X2 | Important | design.md:737-740, 802-818; `schema.vdl:2-9`; `src/codegen/compose.rs:572-587, 657-667` | `based_on` dan `grounded_in` tidak berflag `cite`; hanya `cites` pada type non-framework yang berflag. Renderer hanya memanggil jalur cite untuk field berflag `cite`. Contoh output menggambarkan link yang tidak dihasilkan contoh source. Diverifikasi controller: `grep cite schema.vdl` hanya mengenai lima field `cites`. |
+| X3 | Minor | design.md:359-376; report:698-700 | Bullet Maintainability menyatakan surface yang bisa dicek mesin sudah menggantikan pertimbangan author, tanpa penanda waktu. (Temuan controller.) |
+| X4 | Minor | design.md:271-276, 359-365, 570-576 | Alasan namespace masih menyatakan closure "menegakkan" semver; closure membatasi visibilitas, tidak menegakkan bump. |
+| X5 | Minor | report:689-693, 702-704; schema-inventory.md:398-408 | Self-check belum memakai snapshot final; inventaris menaruh follow-up human-os di bawah "Open questions". |
+| X6 | Minor | design.md:884-896; schema-inventory.md:219-231, 332-337 | "manifest must declare the type dependencies it needs" dan graf berlabel edge deklarasasi langsung dapat dibaca mewajibkan deklarasi langsung yang sudah ditolak. |
+
+### Perbaikan yang disarankan Echo
+
+1. Isi field entity `version` di contoh.
+2. Pisahkan ilustrasi cite dari `based_on` dan `grounded_in`, atau pakai field
+   berflag `cite`.
+3. Tandai otomasi semver sebagai manfaat alat masa depan; bedakan kebutuhan
+   closure dari deklarasi langsung; ulang self-check pada snapshot final.
+
+Tidak bisa diverifikasi Echo: isolasi Delta 10 baris demi baris (tidak ada
+snapshot antar).
+
+## Re-review 8 (2026-12-07) - Delta 11, siklus 3/3
+
+> Ditulis controller dari respons Echo (reviewer fresh) apa adanya.
+
+**Status:** DONE_WITH_CONCERNS. **Gate verdict:** FAIL.
+Contoh `tazkiyah-reading-list` valid terhadap schema jika kedua entity berada
+dalam satu file, tapi tidak menghasilkan baris `**Cites:**` atau link yang
+dijanjikan. Renderer melewati preamble untuk entity root. Siklus 3/3 selesai.
+
+### Status temuan Re-review 7
+
+X1 tertutup. X2 sebagian (lihat Y1). X3, X4 tertutup. X5 sebagian (Y3). X6
+sebagian (Y4). Isolasi Delta 11 tidak bisa diverifikasi dari diff.
+
+### Findings
+
+| # | Severity | file:line | Alasan |
+|---|---|---|---|
+| Y1 | Important | design.md:734-738, 844-858; `src/codegen/compose.rs:98-109, 218-227, 555-587` | Target Markdown menjadikan `tazkiyah-reading-list` root. `render_entity` hanya memanggil `entity_preamble` saat `!is_root` (:221-224); pengecekan `field.cite` (:573) ada di preamble. Entity root tidak mengeluarkan `**Cites:**` maupun link, dalam mode mana pun. Diverifikasi controller terhadap `compose.rs`. |
+| Y2 | Important | design.md:741-763; `src/parser/schema.rs:428-450, 511-533`; `src/project/loader.rs:228-240` | Prosa bilang "Two of its files", tetapi satu blok kode berbagi satu `package` dan satu set `import`. Jika artifact ada di file kedua, ID-nya berbeda dan `ar-rahman` tidak resolve. |
+| Y3 | Minor | report-cadence-amend1.md:543, 550, 568-569, 705, 708, 772-774 | Klaim self-check tidak cocok dengan file (hit dan atribusi seksi). |
+| Y4 | Minor | schema-inventory.md:219-234, 276-289, 337-342; design.md:540-552, 575-579 | Label graf dan instruksi salin A.4 dapat membuat pembaca menyalin himpunan yang berbeda dari prosedur migrasi. |
+
+### Perbaikan yang disarankan Echo
+
+1. Ubah "Two of its files" menjadi satu file berisi dua entity.
+2. Untuk skenario link, jadikan artifact yang punya `cites` child yang
+   dikomposisi (ref `includes` berflag compose), bukan root Markdown.
+3. Selaraskan graf dengan edge manifest migrasi, sebut closure transitif di
+   A.4, betulkan self-check.
+
+## Re-review 9 (2026-12-09) - Delta 12, siklus 4/4 (exception owner)
+
+> Ditulis controller dari respons Echo (reviewer fresh) apa adanya. Echo
+> mengulang render sendiri di direktori temp miliknya.
+
+**Status:** DONE_WITH_CONCERNS. **Gate verdict:** FAIL.
+Render independen lulus dan cocok dengan kutipan output utama. Tapi contoh
+`module.toml` masih menaruh target dalil di manifest consumer, berlawanan
+dengan aturan kepemilikan target yang diputuskan. Graf inventaris juga masih
+salah kalau dibaca sebagai tepi manifest langsung. Siklus 4/4 selesai.
+
+### Bukti render independen
+
+Salinan baru tanpa `dist`; `schema.vdl` identik dengan master-codex
+(SHA-256 `49071609f17e941285115a55a166211b821f9a0f8fdc6bc728a852bd45c72080`);
+build, validate, compile exit 0. Kedua output cocok byte-for-byte dengan file
+implementer dan baris per baris dengan kutipan Delta 12. Direktori reviewer:
+`%LOCALAPPDATA%\Temp\echo-consumer.DULemuoW`.
+
+### Status temuan Re-review 8
+
+Y1, Y2 tertutup. Y3 belum (D12-4). Y4 sebagian (D12-2).
+
+### Findings
+
+| # | Severity | file:line | Alasan |
+|---|---|---|---|
+| D12-1 | Important | design.md:605-608, 714-736, 834-839, 874-880, 1027-1031 | Target berroot `soul.revelation.quran.13.28` ada di `tazkiyah-journal/module.toml`, padahal entity-nya milik dalil. Seksi 5: module memiliki dokumen untuk entity-nya sendiri. Fixture render memakai satu `vdl.toml` datar tanpa `module.toml`. Render membuktikan link antar dua target dari satu manifest, bukan bahwa consumer boleh memiliki target dalil atau bahwa agregasi lintas manifest sudah diuji. Diverifikasi controller terhadap cuplikan manifest di dokumen. |
+| D12-2 | Minor | schema-inventory.md:219-244, 278-294, 308-343 | Label graf bilang setiap panah = tepi manifest yang ditulis, tetapi empat baris modul konten masih mencantumkan `vocabulary` langsung, `riya-checker` mencantumkan `dalil` langsung, `human-os` mencantumkan tepi axiom yang baru diharapkan. Tepi langsung akhir menurut migrasi: divine-alignment, universal-inversion ke framework-contract, axiom, dalil; human-os ke framework-contract, dalil; riya-checker ke framework-contract, axiom. |
+| D12-3 | Minor | design.md:834-839, 870-887 | `short`, `none`, dan `export --root` tidak dijalankan dalam render dan tidak ditandai demikian. Untuk fixture ini `short` jatuh ke ID polos (entity dalil tanpa heading). Klaim "kedua frontmatter membawa daftar ref" tidak cocok dengan file dalil. |
+| D12-4 | Minor | report-cadence-amend1.md:981-991 | Hitungan self-check tidak cocok snapshot final: 7 kemunculan `name pending` (bukan 5), 3 kemunculan `209-211` (bukan 0). Semua kutipan pemeriksaan. |
+| D12-5 | Minor | report-cadence-amend1.md:797-829 | Kejadian heredoc terpotong dan perbaikannya tidak tercatat di report. |
+
+## Re-review 10 (2026-12-09) - Delta 13, exception tambahan owner
+
+> Ditulis controller dari respons Echo (reviewer fresh) apa adanya.
+
+**Status:** DONE_WITH_CONCERNS. **Gate verdict:** UNVERIFIED.
+Kontradiksi kepemilikan target D12-1 tertutup. Gate belum bisa PASS karena
+snapshot persis sebelum Delta 13 tidak tersedia untuk membuktikan bahwa tidak
+ada edit di luar delta. Temuan isi yang tersisa Minor.
+
+### Status temuan Re-review 9
+
+| Butir | Status |
+|---|---|
+| D12-1 | Tertutup. Kedua cuplikan TOML di-parse: consumer hanya punya target `tazkiyah-cycle`; root dalil hanya di cuplikan `dalil/module.toml`. `src/project/build.rs:370-374, 521-548` memuat satu manifest dan membangun link map dari `manifest.markdown`. |
+| D12-2 | Tertutup untuk graf: 8 simpul, 16 tepi langsung, asiklik. Satu kontradiksi prosa (M1). |
+| D12-3 | Tertutup. `compose.rs:572-587, 595-617`: `None` melewati cite; `Short` memakai heading nonkosong atau fallback ID. |
+| D12-4 | Belum tertutup (M2). |
+| D12-5 | Tertutup. Dilabeli rekonstruksi dari ingatan, bukan transkrip shell. |
+| Sumber dan output Re-review 9 | Terverifikasi: `diff -r` atas fixture implementer dan salinan Echo tanpa perbedaan; blok VDL di desain identik dengan `tazkiyah.vdl`. |
+| Scope perubahan | Sebagian. Hanya enam dokumen arc berubah, tanpa staging atau perubahan kode. Tidak bisa diisolasi dari `400cd06` apakah ada edit lain sejak handoff Delta 12. |
+
+### Findings (Minor)
+
+| # | Severity | file:line | Alasan |
+|---|---|---|---|
+| M1 | Minor | schema-inventory.md:257-263; design.md:973-983 | Keduanya bilang `riya-checker` tidak mereferensikan entity axiom. `riya-checker.vdl:7` memuat `based_on [axiom-zero]`. Graf benar; prosa di sekitarnya salah. |
+| M2 | Minor | report-cadence-amend1.md:1062-1065 | Report final: 8 hit `name pending`, 8 hit `<top-module>`, 4 hit `209-211`. Report menulis 6 dan 0. |

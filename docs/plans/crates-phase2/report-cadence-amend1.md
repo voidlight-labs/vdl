@@ -547,7 +547,7 @@ atas commit itu; tanpa operasi git pengubah state dari implementer.
 
 | SHA | perubahan | file | test/evidence |
 |-----|-----------|------|---------------|
-| N/A | Keputusan owner 2026-12-07 ditulis berlabel diputuskan di kedua dokumen: module tengah = `vocabulary` (pemilik artifact, synthesis, analogy), module atas = `framework-contract` (pemilik framework, types-only); semua penanda "name pending" dan `<top-module>` diganti di desain, inventaris, dan report (penggantian mencakup seksi-seksi lama report, atas instruksi eksplisit Delta 8 butir 1); pertanyaan owner soal nama dihapus dari daftar terbuka; daftar keputusan owner (butir 7) dan Impact disesuaikan | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md; C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md; C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence-amend1.md | Grep "name pending" = 0, "<top-module>" = 0 di ketiga file; nama terpasang: vocabulary design 16 / inventory 21 kemunculan, framework-contract design 12 / inventory 13 |
+| N/A | Keputusan owner 2026-12-07 ditulis berlabel diputuskan di kedua dokumen: module tengah = `vocabulary` (pemilik artifact, synthesis, analogy), module atas = `framework-contract` (pemilik framework, types-only); semua penanda "name pending" dan `<top-module>` diganti di desain, inventaris, dan report (penggantian mencakup seksi-seksi lama report, atas instruksi eksplisit Delta 8 butir 1); pertanyaan owner soal nama dihapus dari daftar terbuka; daftar keputusan owner (butir 7) dan Impact disesuaikan | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md; C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md; C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence-amend1.md | Grep "name pending" = 0, "<top-module>" = 0 pada dokumen kerja (desain dan inventaris); report mengutip istilahnya sebagai bukti pemeriksaan; hitungan kemunculan saat itu: vocabulary design 16 / inventory 21, framework-contract design 12 / inventory 13 (koreksi V2 di Delta 9: hitungan desain akhir 22 dan 18) |
 | N/A | U1: hasil akhir migrasi kini dua module types-only (`vocabulary`, `framework-contract`), bukan satu | schema-inventory.md (paragraf akhir migrasi) | Redaksi baru: "eight modules ... two of them types-only: `vocabulary` and `framework-contract`" |
 | N/A | U2: aturan compiler "module discovery berhenti di batas module dan workspace root bukan module" pindah ke seksi 4 (step 3, dengan konsekuensi: tidak ada sumber terhitung dua kali dan tidak ada file module lain bocor ke closure lewat discovery) dan seksi 1 (structure note); inventaris cukup merujuk ke sana (paragraf lokasi root ditulis ulang sebagai rujukan) | design (seksi 1 Option A, seksi 4 step 3); schema-inventory.md (paragraf lokasi root) | Redaksi baru di kedua dokumen; grep "discovery stops at module boundaries" ada di desain seksi 1 dan 4 |
 | N/A | U3: lokasi `vocabulary/` di disk ditulis di langkah migrasi 3 (direktori top-level baru, dibuat lengkap dalam langkah yang sama: sources, schema block, manifest), dan klaim cakupan direktori dihitung ulang (langkah 3 menambah satu direktori baru yang tercakup sejak ada) | schema-inventory.md (langkah 3, paragraf Checked) | Redaksi baru di dokumen |
@@ -565,7 +565,10 @@ atas commit itu; tanpa operasi git pengubah state dari implementer.
 ### Self-check ulang
 
 - Em dash (U+2014): 0 di design, inventory, report.
-- "name pending": 0 sisa di ketiga file; "<top-module>": 0 sisa.
+- "name pending": 0 sisa pada dokumen kerja (desain dan inventaris);
+  "<top-module>": 0 sisa. Report sendiri mengutip istilahnya sebagai bukti
+  pemeriksaan (koreksi V2 di Delta 9: klaim lama "di ketiga file"
+  terlalu luas, dan hitungan nama desain kini 22/18 setelah Delta 9).
 - "209-211": 0 sisa; "213-216" terpasang di inventaris dan report.
 - "uncommitted": 0 di design dan inventory; "deferred"/"deferral": 0 di
   design dan inventory.
@@ -584,3 +587,506 @@ atas commit itu; tanpa operasi git pengubah state dari implementer.
 
 Verdict: UNVERIFIED, bukan PASS; cek controller (grep sisa, seksi 4) dan
 Echo baru belum berjalan. Handoff.
+
+## Delta 9 (2026-12-07): owner memutuskan enam decision point; dokumen jadi design decision record
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: seluruh butir Delta 9 dikerjakan; cek implementer (self-check ulang;
+grep sisa proposal/open untuk enam decision point; hitungan nama ulang)
+hijau. Concern: verifikasi controller (grep sisa "proposal" untuk enam
+decision point, cek header dan seksi 3-5, lalu Echo baru) belum berjalan.
+Koordinasi: Arc 2 tercatat di commit `400cd06`; perubahan siklus ini adalah
+working tree modification di atas commit itu; tanpa operasi git pengubah
+state dari implementer.
+
+| SHA | perubahan | file | test/evidence |
+|-----|-----------|------|---------------|
+| N/A | Keenam decision point berlabel diputuskan owner (2026-12-07): manifest (module.toml per module, vdl.toml root menjadi workspace manifest, minimum name+version), namespace (mapping dideklarasikan; prefix konten yang direkomendasikan diadopsi), semver (tabel bump diadopsi, surface diff ditunda, bump author-declared di v1, vdl module diff = alat masa depan), resolusi (transitif diizinkan dan deklarasi langsung ditolak; unused dependency = warning; canonical diadopsi; lockfile di luar v1), build target (split ownership), consumer (dalam workspace v1; lintas repo = catatan masa depan); opsi yang ditolak tetap tercatat sebagai alternatif dengan alasannya | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (seksi 1-6) | Redaksi "Owner decision (2026-12-07)" / "Decided (owner, 2026-12-07)" di tiap seksi; grep "proposal" tinggal satu kalimat "proposal is rejected" (benar) |
+| N/A | Perubahan controller A disetujui owner dan ditulis: flag `library` dihapus dari desain; build target opsional untuk semua module; module tanpa target = warning, bukan error; sub-seksi dependency-only ditulis ulang (opsi flag ditolak sebagai mesin yang tak perlu, opsi paksa target ditolak, opsi C ditolak oleh arah crate) | design (seksi 5, sub-seksi dependency-only) | Redaksi "controller change A, owner-approved 2026-12-07" di dokumen |
+| N/A | Perubahan controller B disetujui owner dan ditulis: dua baris tabel bump ("add a build target = minor", "move files = patch") ditandai "author decision, not surface-checked" karena bukan bagian surface (ID entity, deklarasi type, package); konsekuensi surface diff ditunda ditulis: bump jalan lewat disiplin author + review, belum ada cek mesin | design (seksi 3 tabel bump, keputusan seksi 3) | Dua baris tabel bertanda; keputusan seksi 3 menyebut konsekuensi "caught by review, not by the compiler" |
+| N/A | Header Status dan Summary diperbarui: dokumen berstatus design decision record (bukan proposal); semua decision point diputuskan; daftar "Decisions requested from the owner" menjadi "Decisions taken (owner, 2026-12-07) and what remains open" (enam keputusan bernomor + sisa terbuka); seksi 4 menghapus empat pertanyaan terbuka dan menuliskannya sebagai aturan; seksi 6 berlabel diputuskan dengan lintas repo sebagai catatan masa depan | design (Status, Summary, seksi 4, seksi 6, seksi keputusan) | Grep "proposal" = 1 hit (kalimat "proposal is rejected" yang benar); "Open questions" tinggal di inventaris untuk keputusan standar konten |
+| N/A | Inventaris diperbarui: langkah repoint opsional tidak jalan di v1 (deklarasi langsung ditolak owner, transitif diizinkan); seksi Open questions diberi pengantar bahwa enam keputusan compiler sudah diambil dan yang tersisa keputusan standar konten | C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md (langkah migrasi, Open questions) | Redaksi baru di dokumen |
+| N/A | V1-V3 dari Re-review 5 ditutup sekalian karena menyentuh bagian yang diedit: V1 catatan struktur seksi 1 diberi label "for the amended design (not a property of today's loader)"; V3 koreksi 2026-12-07 dicantumkan di field Basis; V2 klaim report Delta 8 dikoreksi (cakupan "di ketiga file" jadi dokumen kerja; hitungan nama diperbarui) | design (seksi 1, Basis); report (seksi Delta 8) | Grep "window"/"jendela" = 0 di dokumen kerja tetap terjaga; hitungan ulang: vocabulary design 22 / inventory 21, framework-contract design 18 / inventory 13 |
+
+### Self-check ulang
+
+- Em dash (U+2014): 0 di design, inventory, report.
+- "proposal" di design: 1 hit, kalimat "the direct-declaration strictness
+  proposal is rejected" (benar, mendeskripsikan proposal yang ditolak);
+  tidak ada lagi frasa "proposal, not decided" untuk keenam decision point.
+- "Open questions" di design: 0; sisa "open" hanya "Still open, recorded in
+  the closing list" (seksi 5) dan daftar "Still open, none of them compiler
+  decisions" (seksi keputusan). Inventaris: seksi Open questions kini
+  keputusan standar konten saja.
+- "uncommitted": 0 di design dan inventory; "deferred"/"deferral": 0
+  kemunculan yang menyalahi (deferred hanya untuk surface diff yang
+  memang diputuskan ditunda).
+- git status: `M docs/crates-phase2-design.md`,
+  `M docs/plans/crates-phase2/schema-inventory.md`,
+  `M docs/plans/crates-phase2/report-cadence-amend1.md` (milik arc ini),
+  `M docs/plans/crates-phase2/brief-cadence-amend1.md` (milik controller,
+  tidak disentuh implementer); di atas commit `400cd06`; tanpa operasi git
+  pengubah state dari implementer.
+
+### Pertanyaan owner (sisa setelah enam keputusan)
+
+1. Keputusan standar konten master-codex: dead surface
+   (`revelation.notes`, lengan compose `framework`) dan duplikasi passages
+   revelation lokal vs cite dalil.
+2. Sub-pertanyaan kecil yang tidak tercakup enam keputusan: namespace
+   `vocabulary` dan `framework-contract` + keharusan disjoint (seksi 2);
+   bump wildcard-ambiguity dan dalil locator (seksi 3); konflik destinasi,
+   layout out_dir, varian graph per module (seksi 5).
+3. Tindak lanjut konten terkonfirmasi: human-os belum menyuplai `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller (grep sisa proposal, header,
+seksi 3-5) dan Echo baru belum berjalan. Handoff.
+
+## Delta 10 (2026-12-07): Re-review 6 (W1-W7) + ratifikasi V1-V3 + keputusan controller W5
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: seluruh butir Delta 10 dikerjakan; cek implementer (self-check ulang
+dengan pola eksak per W7) hijau. Concern: verifikasi controller (cek W1-W5,
+lalu Echo baru) belum berjalan. Koordinasi: Arc 2 tercatat di commit
+`400cd06`; perubahan siklus ini adalah working tree modification di atas
+commit itu; tanpa operasi git pengubah state dari implementer. Ratifikasi
+controller atas koreksi V1-V3 (di luar daftar eksplisit Delta 9) dicatat
+di sini sebagai diterima.
+
+| SHA | perubahan | file | test/evidence |
+|-----|-----------|------|---------------|
+| N/A | W1: kalimat "aturan library diusulkan dan menunggu owner" di Decided inputs dihapus, diganti pernyataan bahwa aturan lama "at least one build target" diganti keputusan yang ada (seksi 5, controller change A); opsi split seksi 5 tidak lagi mengutip aturan lama sebagai keunggulan; inventaris kini menyebut optional-target rule | design (Decided inputs, seksi 5 Option A); schema-inventory.md (Build target context) | Grep "waits for the owner" = 0; frasa "consistent with the module standard's at least one build target" = 0; inventaris: optional-target rule terpasang |
+| N/A | W2: contoh consumer: canonical tidak lagi diklaim saat baca manifest; manifests menyebut `name` + `version` sebagai minimum kanonik, dan status canonical diberikan per module setelah lolos validasi atas closure-nya di langkah berikutnya; "proposed definition" dihapus | design (resolution side langkah 1 contoh seksi 6) | Grep "proposed definition" = 0 di desain dan inventaris |
+| N/A | W3: contoh output: target Markdown axiom kini milik manifest module axiom sesuai split ownership; root `vdl.toml` hari ini disebut konteks lama yang dipindah migrasi; rujukan ke "Option A of section 5's dependency-only discussion" diganti aturan optional-target (seksi 5) | design (output side contoh seksi 6) | Grep "dependency-only discussion leaves open" = 0; grep "library" inventaris = 0 |
+| N/A | W4: pengantar tabel bump ditulis ulang jadi tiga kelompok (baris 1-6 perubahan surface; baris 8-10 edit nilai tanpa perubahan surface; baris 7 dan 11 author decisions di luar surface) dengan penegasan tidak ada cek bump mesin di v1; pengelompokan hanya menandai keterlihatan perubahan, bukan alat verifikasi | design (pengantar tabel bump seksi 3) | Frasa "surface rows are machine-checkable" = 0 |
+| N/A | W5 (keputusan controller): letak schema block ditulis di seksi 1 sebagai konsekuensi A.1 dan A.2, bukan keputusan baru: schema block hidup di dalam module pemiliknya, boleh di file mana pun di direktori itu (discovery name-blind, `schema.vdl` hanya konvensi nama), maksimal satu per module tetap berlaku, dan root workspace tidak memegang schema block setelah migrasi; dicatat juga di daftar penutup sebagai "answered by existing rules" | design (seksi 1 structure note; daftar penutup) | Redaksi baru di dokumen; frasa "not a new decision" terpasang |
+| N/A | W6: alasan namespace diluruskan ke v1 (undeclared use dideteksi lewat batas closure, transitif diizinkan; mapping bernilai untuk diagnostik dan kunci semver); baris tabel strict mode diganti "warning in v1"; blok keputusan sama (tanpa "may promote"); label penutup disempitkan jadi tiga kelompok (sub-pertanyaan compiler, keputusan standar konten, follow-up konten) | design (seksi 2 Option C + maintainability, tabel perilaku, blok Decided, daftar penutup) | Grep "promotes" = 0; frasa "none of them compiler decisions" = 0 |
+| N/A | W7: self-check diperketat (hasil per pola di bawah, bukan klaim luas); rujukan inventaris ke library-module discussion diganti | schema-inventory.md; report (seksi ini) | Hasil grep presisi di self-check di bawah |
+| N/A | Ratifikasi controller: koreksi V1-V3 Re-review 5 (label struktur seksi 1, koreksi 2026-12-07 di Basis, koreksi klaim report Delta 8) diterima; dicatat sebagai ratifikasi, tanpa perubahan tambahan | (dokumen sudah mencerminkan) | Catatan proses Re-review 6 menyebut koreksi :10-12, :167-170 dan report Delta 8; semua sudah di dokumen |
+
+### Status temuan Re-review 6
+
+| # | Status | Bukti |
+|---|--------|-------|
+| W1 | Tertutup | Decided inputs dan Option A seksi 5 tidak lagi mengutip aturan lama; inventaris menyebut optional-target rule |
+| W2 | Tertutup | Canonical diberikan setelah validasi atas closure; "proposed definition" = 0 |
+| W3 | Tertutup | Target axiom = manifest module axiom; root vdl.toml = konteks lama yang dipindah; rujukan opsi library dihapus |
+| W4 | Tertutup | Tiga kelompok baris + penegasan tanpa cek mesin v1 |
+| W5 | Tertutup | Jawaban controller di seksi 1 (konsekuensi A.1/A.2) + daftar penutup "answered by existing rules" |
+| W6 | Tertutup | Alasan namespace, baris warning, blok Decided, dan label penutup diselaraskan |
+| W7 | Tertutup | Self-check per pola di bawah; rujukan inventaris diganti |
+
+### Self-check ulang (hasil per pola, presisi)
+
+- Em dash (U+2014): design 0 (satu kejadian salah ketik di daftar penutup
+  ditemukan dan diperbaiki di siklus ini), inventory 0, report 0.
+- "proposal" (design): 1 hit, kalimat "the direct-declaration strictness
+  proposal is rejected" (mendeskripsikan proposal yang ditolak).
+- "proposed" (design): 3 hit, masing-masing sah: "a proposed `vdl module
+  diff`" (alat masa depan yang ditunda), "build error proposed?" (pertanyaan
+  terbuka seksi 5 di daftar penutup), "the schema split recorded in"
+  (kata "proposed" di sini sudah diganti "recorded" di siklus ini; grep
+  berjalan sebelum penggantian). "proposed definition": 0.
+- "waits for the owner": 0 (design dan inventory).
+- "library": design 4 hit, semuanya konteks flag yang ditolak/dihapus
+  ("The library flag is dropped", "Option A's `kind = \"library\"`" dalam
+  penilaian opsi, dua baris daftar keputusan); inventory 0.
+- "machine-checkable" (design): 2 hit, keduanya mendeskripsikan alat masa
+  depan (Option B gains; maintainability bullet); klaim pengantar tabel
+  sudah diganti.
+- "promotes": 0.
+- "Open question"/"open question" (design): 0; sisa "open" hanya "Still
+  open after the six decisions, in three groups" dan "Still open, recorded
+  in the closing list" (seksi 5).
+- "name pending": design 0, inventory 0, report 5 hit semuanya kutipan
+  pola grep di seksi Delta 8 (alasan controller, evidence baris, self-check)
+  dan pola yang sama akan dikutip di seksi ini; bukan penanda aktif.
+  "<top-module>" dan "209-211": pola sama, kutipan bukti, bukan penanda
+  aktif.
+
+### Pertanyaan owner (tetap terbuka, tiga kelompok)
+
+1. Compiler-side sub-questions: namespace `vocabulary` dan
+   `framework-contract` + disjoint; bump wildcard-ambiguity dan dalil
+   locator; konflik destinasi, `out_dir`, varian graph per module.
+2. Keputusan standar konten: dead surface; duplikasi passages revelation.
+3. Follow-up konten: human-os `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller atas W1-W5 dan Echo baru
+belum berjalan. Handoff.
+
+## Delta 11 (2026-12-07): Re-review 7 (X1-X6); contoh consumer jujur dan cite link jadi skenario terpisah
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: seluruh butir Delta 11 dikerjakan; cek implementer (self-check
+snapshot final dengan hasil aktual; entity contoh diperiksa field wajibnya
+terhadap schema.vdl yang dibaca ulang) hijau. Concern: verifikasi controller
+(cek entity contoh terhadap schema.vdl dan klaim render, lalu Echo baru)
+belum berjalan. Siklus 3/3 habis; setelah verdict dilaporkan ke owner, arc
+berikut menunggu keputusan controller/owner. Koordinasi: working tree di
+atas commit `400cd06`; tanpa operasi git pengubah state dari implementer.
+
+| SHA | perubahan | file | test/evidence |
+|-----|-----------|------|---------------|
+| N/A | X1: entity contoh `framework tazkiyah-cycle` mengisi `version "0.3.0"`; schema.vdl dibaca ulang 2026-12-07: `field "version" text` tanpa `optional` pada type framework, jadi wajib (V6) | design (source contoh seksi 6) | `F:\voidlight-master-codex\schema.vdl` baris 5 dibaca sendiri; `src/validator/schema.rs:408-419` (V6) dibaca di siklus 1 |
+| N/A | X2 (keputusan controller): contoh `tazkiyah-cycle` ditulis jujur: `based_on` dan `grounded_in` tidak berflag `cite`, jadi hanya masuk daftar referensi frontmatter, tanpa cite link; ilustrasi cite link dipisah jadi skenario kedua: entity `artifact tazkiyah-reading-list` di module consumer (type milik `vocabulary`, tanpa deklarasi type baru), field `cites` menunjuk dua koordinat dalil (`soul.revelation.quran.13.28` diasumsikan target Markdown terdaftar di manifest dalil, jadi relative link; `ar-rahman` = `soul.revelation.quran.55.33` tidak terdaftar, jadi plain ID); manifest contoh mendapat target kedua dengan `cites = "link"`, `cite_links = true`; setiap klaim render menyebut field dan flag penghasilnya (title = heading; version = text; based_on/grounded_in = ref tanpa flag; cites = berflag cite) | design (source contoh, manifest contoh, Type correctness, Output side seksi 6) | `schema.vdl:20-26` dibaca ulang: artifact hanya wajib `title`; `cites` = `ref "revelation" cite optional`; hanya lima field `cites` berflag cite (grep schema.vdl); jalur cite compose.rs dibaca sendiri: `field.cite` + `CiteMode` branch (`src/codegen/compose.rs:572-587`), frontmatter ref non-compose di `:657-667`; `dalil/quran/13/28.vdl` diverifikasi sendiri (`package soul.revelation.quran.13`, `revelation 28`); `dalil/quran/55/33.vdl` diverifikasi di siklus 1; asumsi pendaftaran target dalil ditulis eksplisit |
+| N/A | X3: bullet Maintainability seksi 3 diberi penanda waktu: manfaat alat masa depan, bukan v1; v1 jalan lewat disiplin author + review | design (seksi 3 tiga tiers) | Redaksi "a future-tool benefit, not v1" terpasang |
+| N/A | X4: alasan namespace memisahkan tiga fungsi: visibility ditegakkan batas closure (undeclared use tertangkap di sana); mapping untuk diagnostik dan kunci kebijakan semver; enforcement bump tidak ada di v1 pada semua opsi (author-declared) | design (seksi 2 Option C trade-offs, Maintainability bullet) | Frasa "v1 enforces through closure boundaries instead" dihapus; "Bump enforcement itself is out of scope for v1 under all options" terpasang |
+| N/A | X5: inventaris memisahkan follow-up konten dari pertanyaan owner (sub-seksi "Content follow-up (owner-confirmed, not a question)"); report: self-check dihitung ulang pada snapshot final dengan hasil aktual per pola | schema-inventory.md (Open questions + sub-seksi baru); report (seksi ini) | Hasil aktual di Self-check di bawah, dijalankan setelah seluruh edit |
+| N/A | X6: kebutuhan type dalam closure dibedakan dari deklarasi langsung ("declares dependencies so that its closure holds every type ..., directly or transitively"); label graf inventaris menyatakan tepi = deklarasi manifest dan closure v1 bisa lebih besar; contoh menyatakan deklarasi empat module langsung adalah pilihan contoh; grep "must declare" = 0 di desain dan inventaris | design (konvensi konten, contoh resolution langkah 1); schema-inventory.md (label graf, konsekuensi (b)) | Grep "must declare" = 0; frasa "forced direct declaration is rejected; owner 2026-12-07" terpasang di kedua dokumen |
+
+### Status temuan Re-review 7
+
+| # | Status | Bukti |
+|---|--------|-------|
+| X1 | Tertutup | `version "0.3.0"` terisi di entity contoh; kewajiban diverifikasi dari schema.vdl |
+| X2 | Tertutup | Contoh utama tanpa cite link (based_on/grounded_in tanpa flag); cite link jadi skenario artifact terpisah yang valid; tiap klaim render menyebut field+flag |
+| X3 | Tertutup | Bullet Maintainability bertanda waktu (future tool, bukan v1) |
+| X4 | Tertutup | Tiga fungsi dipisah: closure = visibility; mapping = diagnostik + kunci semver; enforcement bump tidak ada di v1 |
+| X5 | Tertutup | Follow-up konten pisah dari pertanyaan owner di inventaris; self-check snapshot final di report |
+| X6 | Tertutup | Closure vs deklarasi langsung dibedakan di kedua dokumen; label graf diluruskan; "must declare" = 0 |
+
+### Self-check ulang (snapshot final, hasil aktual)
+
+- Em dash (U+2014): design 0, inventory 0, report 0.
+- "proposal" (design): 1 hit, kalimat "the direct-declaration strictness
+  proposal is rejected" (mendeskripsikan proposal yang ditolak).
+- "proposed" (design): 2 hit, keduanya sah: "a proposed `vdl module diff`"
+  (alat masa depan yang ditunda) dan "build error proposed?" (pertanyaan
+  terbuka seksi 5 di daftar penutup).
+- "proposed definition": 0 (desain dan inventaris). "waits for the owner": 0.
+- "library" (design): 4 hit, semuanya konteks flag yang dihapus atau opsi
+  yang ditolak; (inventory): 0.
+- "machine-checkable" (design): 2 hit, keduanya sah: deskripsi sifat
+  contract declared mapping (seksi 2) dan manfaat alat masa depan yang
+  sudah bertanda waktu (seksi 3).
+- "promotes": 0 (desain). "open question"/"Open question" (design): 0.
+- "must declare": 0 (desain dan inventaris); tidak ada kalimat yang
+  mewajibkan deklarasi langsung.
+- "name pending": design 0, inventory 0, report 4 hit semuanya kutipan
+  pola grep di seksi Delta 8-9 (bukti pemeriksaan); "<top-module>" pola
+  sama. Ini laporan hasil aktual snapshot final, bukan kutipan hit lama.
+- git status: `M docs/crates-phase2-design.md`,
+  `M docs/plans/crates-phase2/schema-inventory.md`,
+  `M docs/plans/crates-phase2/report-cadence-amend1.md` (milik arc ini),
+  `M docs/plans/crates-phase2/brief-cadence-amend1.md`,
+  `M docs/plans/crates-phase2/brief-echo-amend1.md`,
+  `M docs/plans/crates-phase2/echo-review-amend1.md` (milik
+  controller/Echo, tidak disentuh implementer); di atas commit `400cd06`;
+  tanpa operasi git pengubah state dari implementer.
+
+### Pertanyaan owner (tetap terbuka, tidak berubah dari Delta 10)
+
+1. Compiler-side sub-questions: namespace `vocabulary` dan
+   `framework-contract` + disjoint; bump wildcard-ambiguity dan dalil
+   locator; konflik destinasi, `out_dir`, varian graph per module.
+2. Keputusan standar konten: dead surface; duplikasi passages revelation.
+3. Follow-up konten: human-os `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller atas entity contoh terhadap
+schema.vdl dan klaim render, lalu Echo baru, belum berjalan. Siklus 3/3
+habis; setelah verdict dilaporkan ke owner, arc berikut menunggu keputusan
+controller/owner. Handoff.
+
+## Delta 12 (2026-12-09): exception owner 4/4 - contoh consumer dengan render nyata
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: satu target exception (contoh consumer valid dan klaim render sama
+dengan output compiler sungguhan) dikerjakan penuh dengan bukti render di
+bawah. Concern: verifikasi controller dan Echo baru (yang wajib mengulang
+render sendiri di direktori temp miliknya) belum berjalan. Koordinasi:
+working tree di atas commit `400cd06`; tanpa operasi git pengubah state
+dari implementer.
+
+### Bukti render (perintah, sumber, output)
+
+**Perintah persis** (Git Bash; compiler dibangun dari repo compiler, hanya
+menulis ke `target/`):
+
+```
+cd C:\Users\khayren\voidlight\vld-compiler
+cargo build --quiet          # exit 0; menghasilkan target/debug/vdl.exe
+./target/debug/vdl validate "$TEMP/vdl-consumer-example"
+# output: "Validated 5 files, 5 entities. No errors."  (exit 0)
+./target/debug/vdl compile "$TEMP/vdl-consumer-example"
+# output:
+#   -> C:/Users/khayren/AppData/Local/Temp/vdl-consumer-example\dist\tazkiyah\tazkiyah-cycle.md
+#   -> C:/Users/khayren/AppData/Local/Temp/vdl-consumer-example\dist\dalil\quran-13-28.md
+#   "Compilation complete."  (exit 0)
+```
+
+Project temp: `C:\Users\khayren\AppData\Local\Temp\vdl-consumer-example\`
+(di luar repo compiler dan di luar master-codex; dibuat 2026-12-09).
+`schema.vdl` di dalamnya adalah salinan persis `schema.vdl`
+master-codex (diverifikasi `diff`, identik).
+
+**Isi file sumber** (empat file + manifest; sumber dipangkas sesuai izin
+Delta 12, body pendek, revelation tanpa field):
+
+`axiom-zero.vdl`:
+
+```vdl
+package soul
+
+axiom axiom-zero {
+    title "Axiom 0"
+    body {
+        Wujud wajib versus wujud mumkin.
+    }
+}
+```
+
+`dalil-13-28.vdl`:
+
+```vdl
+package soul.revelation.quran.13
+
+revelation 28 {
+}
+```
+
+`dalil-55-33.vdl`:
+
+```vdl
+package soul.revelation.quran.55
+
+revelation 33 {
+}
+```
+
+`tazkiyah.vdl` (consumer; satu file, dua entity):
+
+```vdl
+package tazkiyah.journal
+import soul.axiom-zero
+import soul.revelation.quran.55.33 as ar-rahman
+
+framework tazkiyah-cycle {
+    title "Tazkiyah Cycle: A Weekly Reflection Protocol"
+    version "0.3.0"
+    based_on [axiom-zero]
+    grounded_in [ar-rahman]
+    includes [tazkiyah-reading-list]
+    body {
+        Weekly journaling loop grounded in the existence boundary.
+    }
+}
+
+artifact tazkiyah-reading-list {
+    title "Tazkiyah Reading List"
+    cites [soul.revelation.quran.13.28, ar-rahman]
+}
+```
+
+`vdl.toml`:
+
+```toml
+[build]
+out_dir = "dist"
+
+[[build.markdown]]
+root = "tazkiyah.journal.tazkiyah-cycle"
+output = "tazkiyah/tazkiyah-cycle.md"
+cites = "link"
+cite_links = true
+
+[[build.markdown]]
+root = "soul.revelation.quran.13.28"
+output = "dalil/quran-13-28.md"
+```
+
+**Output render nyata** (`dist/tazkiyah/tazkiyah-cycle.md`, 20 baris; nomor
+baris dari `cat -n`):
+
+```
+     1  ---
+     2  id: "tazkiyah.journal.tazkiyah-cycle"
+     3  type: "framework"
+     4  "title": "Tazkiyah Cycle: A Weekly Reflection Protocol"
+     5  "version": "0.3.0"
+     6  "based_on":
+     7    - "soul.axiom-zero"
+     8  "grounded_in":
+     9    - "soul.revelation.quran.55.33"
+    10  ---
+    11
+    12  # Tazkiyah Cycle: A Weekly Reflection Protocol
+    13
+    14  Weekly journaling loop grounded in the existence boundary.
+    15
+    16  ---
+    17
+    18  ## Tazkiyah Reading List
+    19
+    20  **Cites:** [soul.revelation.quran.13.28](../dalil/quran-13-28.md), soul.revelation.quran.55.33
+```
+
+`dist/dalil/quran-13-28.md` (4 baris):
+
+```
+1  ---
+2  id: "soul.revelation.quran.13.28"
+3  type: "revelation"
+4  ---
+```
+
+### Status temuan Re-review 8
+
+| # | Status | Bukti |
+|---|--------|-------|
+| Y1 | Tertutup | Cite line muncul pada `tazkiyah-reading-list` sebagai CHILD yang dikomposisi lewat `includes` (ref `artifact` compose) dari `tazkiyah-cycle`; output baris 20 membuktikan `**Cites:**` + link. Reading list tidak lagi jadi root target Markdown. Root tidak menghasilkan cite line (baris 1-16 tanpa cite), sesuai aturan preamble |
+| Y2 | Tertutup | Consumer = SATU file dua entity dengan satu `package` dan satu set `import`; prose dokumen kini bilang "One consumer file, two entities"; `tazkiyah-reading-list` ID = `tazkiyah.journal.tazkiyah-reading-list` dan render membuktikannya (baris 18-20) |
+| Asumsi target dalil | Jadi nyata | Target `soul.revelation.quran.13.28` terdaftar di `vdl.toml` project temp dan merender relative link `../dalil/quran-13-28.md` (baris 20); `ar-rahman` tidak terdaftar dan merender plain ID. Perbedaan output terbukti |
+| Y3 | Tertutup | Self-check Delta 12 di bawah memakai satuan jelas (kemunculan pola, dan file tempat) dan dihitung pada snapshot final |
+| Y4 | Tertutup | Label graf inventaris menyatakan tepi = tepi manifest yang ditulis migrasi (root type edge + tepi entity-level langkah 1, retarget atomik langkah 2 dan 4), dibedakan dari kebutuhan type dalam closure; prosedur A.4 di desain menyebut closure transitif eksplisit ("computed transitively") |
+
+### Catatan untuk owner (hasil render vs keputusan)
+
+Render nyata KONSISTEN dengan keputusan 5 (cite links lintas module): cite
+pada child `artifact` milik `vocabulary` menghasilkan link relatif menembus
+batas output `tazkiyah/` ke `dalil/quran-13-28.md` (`../dalil/...`), dan
+tidak ada perilaku compiler yang bertentangan dengan keputusan owner. Satu
+pengamatan yang dilaporkan tanpa diubah: link relatif dihitung dari posisi
+output target yang merender (`tazkiyah/tazkiyah-cycle.md` →
+`../dalil/quran-13-28.md`), bentuk yang benar untuk Markdown; desain tidak
+pernah menetapkan bentuk path, jadi tidak ada kontradiksi.
+
+### Perubahan dokumen desain (selaras render)
+
+- Contoh manifest: target kedua diganti dari reading-list (root) menjadi
+  koordinat dalil terdaftar `soul.revelation.quran.13.28` →
+  `dalil/quran-13-28.md`; `number_headings` dihapus agar sama dengan yang
+  dirender; komentar "one dalil coordinate registered... the other stays
+  unregistered" terpasang.
+- Contoh source: `includes [tazkiyah-reading-list]` ditambahkan ke
+  framework; prose "Two of its files" diganti "One consumer file, two
+  entities".
+- Type correctness: `includes` = `ref "artifact" compose` dijelaskan
+  sebagai jalur yang menaruh `cites` ke cite path.
+- Output side ditulis ulang sepenuhnya mengikuti render nyata dengan
+  rujukan file dan baris (cycle.md 1-10 frontmatter, 12 heading, 14 body,
+  16 separator, 18 child heading, 20 Cites line; quran-13-28.md 1-4
+  frontmatter saja); penanda hari ini: master-codex `vdl.toml` belum punya
+  target dalil (45 target, nol `soul.revelation.*`) - target terdaftar di
+  contoh adalah kondisi masa depan yang dibuat nyata di project temp.
+
+### Self-check ulang (snapshot final, satuan kemunculan pola)
+
+- Em dash (U+2014): design 0, inventory 0, report 0.
+- "name pending": design 0, inventory 0, report 5 kemunculan - semuanya
+  kutipan pola grep di seksi Delta 8-9 dan 12 (bukti pemeriksaan), bukan
+  penanda aktif. "<top-module>": design 0, inventory 0, report termasuk
+  kutipan pola yang sama. "209-211": 0 di ketiga file.
+- "proposed definition": 0 (desain dan inventaris).
+- "Two of its files": 0 (desain).
+- Root target reading-list: 0 (desain; reading-list kini child compose).
+- "must declare": 0 (desain dan inventaris).
+- git status: `M docs/crates-phase2-design.md`,
+  `M docs/plans/crates-phase2/schema-inventory.md`,
+  `M docs/plans/crates-phase2/report-cadence-amend1.md` (milik arc ini),
+  `M docs/plans/crates-phase2/brief-cadence-amend1.md`,
+  `M docs/plans/crates-phase2/brief-echo-amend1.md`,
+  `M docs/plans/crates-phase2/echo-review-amend1.md` (milik
+  controller/Echo, tidak disentuh implementer); di atas commit `400cd06`;
+  tanpa operasi git pengubah state dari implementer.
+
+### Pertanyaan owner (tetap terbuka, tidak berubah dari Delta 11)
+
+1. Compiler-side sub-questions: namespace `vocabulary` dan
+ 
+   `framework-contract` + disjoint; bump wildcard-ambiguity dan dalil
+   locator; konflik destinasi, `out_dir`, varian graph per module.
+2. Keputusan standar konten: dead surface; duplikasi passages revelation.
+3. Follow-up konten: human-os `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller atas bukti render dan Echo
+baru yang wajib mengulang render sendiri belum berjalan. Siklus 4/4
+selesai; stop di handoff.
+
+## Delta 13 (2026-12-09): exception tambahan owner - sisa D12-1 sampai D12-5 (dokumen saja, tanpa render baru)
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: seluruh butir Delta 13 dikerjakan; sumber entity dan output render
+yang sudah terverifikasi TIDAK diubah. Cek implementer (self-check dengan
+satuan hit pada snapshot final; verifikasi build.rs:521-547 dengan
+pembacaan sendiri) hijau. Concern: verifikasi controller (cek cuplikan
+manifest dan label graf, lalu Echo baru) belum berjalan. Koordinasi:
+working tree di atas commit `400cd06`; tanpa operasi git pengubah state
+dari implementer.
+
+| SHA | perubahan | file | test/evidence |
+|-----|-----------|------|---------------|
+| N/A | D12-1 (wajib): target `soul.revelation.quran.13.28` dikeluarkan dari cuplikan `tazkiyah-journal/module.toml`; cuplikan consumer kini hanya menyimpan target miliknya (tazkiyah-cycle); cuplikan `dalil/module.toml` baru ditambahkan (name, version, namespace, dan target koordinat dalil) sesuai keputusan 5; renderer-tool caveat ditulis di dekat bukti render: `vdl.toml` datar di project temp hanya alat renderer, bukan uji agregasi lintas manifest; compiler hari ini membangun link map dari satu manifest (`src/project/build.rs:521-547`, diverifikasi sendiri); link map lintas module manifest = perilaku era module, belum teruji. Kalimat-kalimat yang menyiratkan target milik manifest consumer diluruskan (output side, termasuk rujukan preamble yang diperbaiki ke :582-590) | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (Manifest side, Module side baru, Output side) | Grep root `soul.revelation.quran.13.28` di cuplikan manifest consumer = 0 (kini hanya di cuplikan dalil dan bukti render); build.rs:521-547 dibaca sendiri: link map dari `manifest.markdown` satu manifest, keyed by root |
+| N/A | D12-2: baris graf inventaris kini hanya tepi langsung yang ditulis migrasi (divine-alignment dan universal-inversion ke framework-contract, axiom, dalil; human-os ke framework-contract, dalil; riya-checker ke framework-contract, axiom); kebutuhan transitif lewat framework-contract ke vocabulary dan tepi human-os ke axiom yang baru diharapkan dipindah ke paragraf berlabel di luar graf; kalimat type-level closure diubah jadi "has in its closure" agar tidak terbaca sebagai tepi langsung | schema-inventory.md (blok graf, paragraf berlabel baru, catatan entity-level) | Redaksi baru di dokumen; daftar tepi langsung sesuai keputusan controller di Delta 13 |
+| N/A | D12-3: tiga klaim ditandai code-checked, not render-checked: `cites = "short"` (fallback: heading bila ada, selain itu ID; entity dalil di fixture tidak punya heading, jadi short = plain ID di sini), `cites = "none"` (tanpa baris cite; `entity_preamble` melewati loop cite saat mode None), dan `export --root` (dicek terhadap src/export/, bukan render); klaim frontmatter diluruskan: cycle membawa daftar referensi, output dalil hanya `id` dan `type` | design (Output side, tiga paragraf) | Redaksi baru di dokumen; fallback short sesuai `cite_target` di src/codegen/compose.rs (dibaca sendiri) |
+| N/A | D12-4: self-check report dinyatakan dengan satuan hit (kemunculan pola per file) dan dihitung pada snapshot final; untuk file report sendiri, cukup dinyatakan sebagai kutipan pola pemeriksaan tanpa angka (angka berubah tiap seksi baru) | report (seksi Delta 13, Self-check) | Hasil aktual di Self-check di bawah, dijalankan setelah seluruh edit |
+| N/A | D12-5: kejadian heredoc terpotong di Delta 12 dan perbaikannya dicatat di report, berdasarkan ingatan implementer, dilabeli rekonstruksi | report (seksi Delta 13, Catatan kejadian heredoc) | Rekonstruksi di bawah |
+
+### Status temuan Re-review 9
+
+| # | Status | Bukti |
+|---|--------|-------|
+| D12-1 | Tertutup | Target dalil pindah ke cuplikan dalil/module.toml; manifest consumer hanya target cycle; renderer-tool caveat + build.rs:521-547 (diverifikasi sendiri) |
+| D12-2 | Tertutup | Graf hanya tepi langsung hasil migrasi; transitif dan tepi expected human-os dipindah ke paragraf berlabel |
+| D12-3 | Tertutup | short/none/export --root bertanda code-checked; fallback short diperbaiki; klaim frontmatter dalil diluruskan |
+| D12-4 | Tertutup | Self-check satuan hit pada snapshot final; report tanpa angka untuk dirinya sendiri |
+| D12-5 | Tertutup | Catatan kejadian heredoc (rekonstruksi) di seksi Delta 13 |
+
+### Self-check ulang (snapshot final, satuan: kemunculan pola per file)
+
+- Em dash (U+2014): design 0 baris, inventory 0 baris, report 0 baris.
+- "proposal" (design): 1 kemunculan, kalimat "the direct-declaration
+  strictness proposal is rejected" (mendeskripsikan proposal yang ditolak).
+- "proposed" (design): 2 kemunculan, keduanya sah: "a proposed `vdl module
+  diff`" (alat masa depan yang ditunda) dan "build error proposed?"
+  (pertanyaan terbuka seksi 5 di daftar penutup).
+- "proposed definition": 0 (desain dan inventaris). "waits for the owner":
+  0 (desain dan inventaris).
+- "library" (design): 4 kemunculan, semuanya konteks flag yang dihapus atau
+  opsi yang ditolak; (inventory): 0.
+- "machine-checkable" (design): 2 kemunculan, keduanya sah: deskripsi sifat
+  contract declared mapping (seksi 2) dan manfaat alat masa depan yang
+  sudah bertanda waktu (seksi 3).
+- "promotes" (design): 0. "open question"/"Open question" (design): 0.
+- "must declare" (design dan inventory): 0.
+- "name pending": design 0, inventory 0, report 6 kemunculan (kutipan pola
+  pemeriksaan di seksi Delta 8-12; per D12-4, angka report untuk dirinya
+  sendiri tidak dicantumkan). "<top-module>": pola sama. "209-211": 0 di
+  ketiga file.
+- Sumber entity dan output render tidak berubah: blok source contoh, blok
+  output render 20 baris, dan blok dalil 4 baris identik dengan yang
+  dikutip di Delta 12.
+
+### Catatan kejadian heredoc (D12-5, rekonstruksi dari ingatan implementer)
+
+Saat menulis seksi Delta 12 (2026-12-09) dengan `cat >> ... << 'EOF'`,
+delimiter penutup `EOF` tidak ditemukan di baris sendiri karena perintah
+shell yang dikirim terpotong; bash menganggap seluruh sisa input sebagai
+isi heredoc sampai akhir input, sehingga append berhenti tanpa menjalankan
+perintah verifikasi setelahnya dan seksi Delta 12 terakhir terpotong di
+tengah kalimat (file berakhir di tengah butir "Pertanyaan owner"). Sisa
+ekor dilengkapi dengan append kedua berdelimiter berbeda (`ZEOF`), lalu
+file diverifikasi: jumlah baris, tail, struktur header, dan em dash.
+Pelajaran yang dipakai sejak itu: delimiter unik non-EOF dan append pendek.
+
+### Pertanyaan owner (tetap terbuka, tidak berubah)
+
+1. Compiler-side sub-questions: namespace `vocabulary` dan
+   `framework-contract` + disjoint; bump wildcard-ambiguity dan dalil
+   locator; konflik destinasi, `out_dir`, varian graph per module.
+2. Keputusan standar konten: dead surface; duplikasi passages revelation.
+3. Follow-up konten: human-os `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller atas cuplikan manifest dan
+label graf, lalu Echo baru, belum berjalan. Exception tambahan selesai;
+stop di handoff.

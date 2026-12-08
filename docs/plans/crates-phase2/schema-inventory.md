@@ -131,7 +131,9 @@ divine-alignment, riya-checker, and universal-inversion frameworks, and
 
 Build target context: master-codex `vdl.toml` carries 45 `[[build.markdown]]`
 targets, none under `soul.revelation` (dalil), consistent with the
-library-module discussion in the design doc section 5.
+optional-target rule in the design doc section 5 (build targets optional,
+warning on a target-less module; the old "at least one target" rule is
+replaced).
 
 ## Cross-module vs single-module vs unused
 
@@ -148,9 +150,9 @@ library-module discussion in the design doc section 5.
 Unused types: none. Unused schema surface is field-level only
 (`revelation.notes`; the `framework` compose arm), listed above. This table
 is entity-level; under the decided layered type ownership (below) every
-content module additionally depends on framework-contract, the axiom
-module, dalil, and vocabulary, in that order, for type declarations;
-dalil, as the base owner, depends on none of them.
+content module additionally has framework-contract, the axiom module,
+dalil, and vocabulary in its type-level closure, in that order; dalil, as
+the base owner, has none of them.
 
 ## Type-to-type reference graph (schema.vdl)
 
@@ -215,19 +217,31 @@ reference no axiom entity. The owner's concept definition (a framework is
 the unity layer above separate inquiries) points the same way.
 
 Implied module dependency graph under the decided option (b) with the
-decided framework owner (option ii); edges read "declares dependency on",
-type-level edges included:
+decided framework owner (option ii). The edges are exactly the manifest
+edges written during the migration: the root type edge, plus the
+entity-level edges written in step 1 and retargeted by the atomic swaps in
+steps 2 and 4. They are not the full statement of type needs: in v1 a
+module's validation closure may hold more than its direct edges, because
+transitive availability is allowed (owner 2026-12-07, section 4 of the
+design doc):
 
 ```
 dalil                (root: owns revelation + audit_note; depends on none)
 vocabulary           -> dalil
 axiom module         -> dalil, vocabulary
 framework-contract   -> dalil, vocabulary, axiom module
-divine-alignment     -> framework-contract, axiom module, dalil, vocabulary
-human-os             -> framework-contract, axiom module (expected, see below), dalil, vocabulary
-riya-checker         -> framework-contract, axiom module, dalil, vocabulary
-universal-inversion  -> framework-contract, axiom module, dalil, vocabulary
+divine-alignment     -> framework-contract, axiom module, dalil
+human-os             -> framework-contract, dalil
+riya-checker         -> framework-contract, axiom module
+universal-inversion  -> framework-contract, axiom module, dalil
 ```
+
+Edges the migration does not write, listed separately so the graph stays
+direct-edges only: `vocabulary` is reached transitively through
+framework-contract, so no content manifest carries a direct vocabulary
+edge; and the human-os edge to the axiom module is the expected one (owner
+confirmation, 2026-12-06) that today's content does not supply (no
+`based_on` yet), so it is not written until the content fixes itself.
 
 Acyclic with the framework owner chosen: every edge points upward in the
 type layering, and the entity-usage edges (axiom module, dalil) already fit
@@ -247,8 +261,10 @@ Consequences of (b), stated as paid:
   true at the entity level, false at the type level. For human-os the axiom
   edge is a design confirmation (owner, 2026-12-06), not a cost; the
   missing `based_on` is the content follow-up above.
-- Every module manifest must declare its type dependencies, and the
-  portability test (A.4) uses exactly that same declared set.
+- Every module manifest declares dependencies so that its closure holds
+  every type its content needs, directly or transitively (forced direct
+  declaration is rejected; owner 2026-12-07); the portability test (A.4)
+  uses exactly that same declared set.
 - Content migration peels types off today's root `schema.vdl` from the
   bottom layer up (controller decision, 2026-12-06): each step moves only
   types whose references point entirely at layers already further down, so
@@ -329,9 +345,10 @@ Consequences of (b), stated as paid:
   closure.
   The four content manifests are written once (step 1) and stay pointing at
   the root for the whole migration: the root's declared dependencies keep
-  every content closure complete by transitivity. One final optional step
-  exists only if direct declaration becomes the rule (open question in the
-  design doc): repoint content manifests at the final type owners. The
+  every content closure complete by transitivity. No final repoint step is
+  planned for v1: the owner rejected direct-declaration strictness on
+  2026-12-07, so transitive references are allowed and the content
+  manifests stay as written (design section 4). The
   workspace ends with eight modules (dalil, vocabulary, axiom,
   framework-contract, and the four content modules), two of them
   types-only: `vocabulary` and `framework-contract`.
@@ -394,12 +411,20 @@ Consequences of (b), stated as paid:
 
 ## Open questions for the owner (from this inventory)
 
+All six compiler decision points are decided (owner, 2026-12-07; design
+sections 1-6). What remains open here is content-standard only:
+
 1. Dead surface: keep or drop `revelation.notes` and the `framework` compose
    arm (content standard).
 2. Local revelation passages in axiom, divine-alignment, universal-inversion
    versus dalil citations: duplication check (content standard).
-3. Content follow-up (owner-confirmed): human-os does not supply `based_on`
-   yet; the fix goes through the content standard, not the compiler.
+
+## Content follow-up (owner-confirmed, not a question)
+
+Human-os does not supply `based_on` yet; the owner confirmed (2026-12-06)
+that human-os is meant to be axiom-based. The fix goes through the content
+standard, not the compiler; until then the human-os to axiom edge exists
+only at the type level.
 
 ## Method (commands and reads, all read-only)
 
