@@ -981,10 +981,11 @@ pernah menetapkan bentuk path, jadi tidak ada kontradiksi.
 ### Self-check ulang (snapshot final, satuan kemunculan pola)
 
 - Em dash (U+2014): design 0, inventory 0, report 0.
-- "name pending": design 0, inventory 0, report 5 kemunculan - semuanya
-  kutipan pola grep di seksi Delta 8-9 dan 12 (bukti pemeriksaan), bukan
-  penanda aktif. "<top-module>": design 0, inventory 0, report termasuk
-  kutipan pola yang sama. "209-211": 0 di ketiga file.
+- "name pending": design 0, inventory 0; di file report sendiri setiap hit
+  adalah kutipan pola pemeriksaan, tanpa angka - semuanya kutipan pola grep
+  di seksi Delta 8-9 dan 12, bukan penanda aktif. "<top-module>": design 0,
+  inventory 0, dan aturan yang sama untuk report. "209-211": design 0,
+  inventory 0.
 - "proposed definition": 0 (desain dan inventaris).
 - "Two of its files": 0 (desain).
 - Root target reading-list: 0 (desain; reading-list kini child compose).
@@ -1059,10 +1060,10 @@ dari implementer.
   sudah bertanda waktu (seksi 3).
 - "promotes" (design): 0. "open question"/"Open question" (design): 0.
 - "must declare" (design dan inventory): 0.
-- "name pending": design 0, inventory 0, report 6 kemunculan (kutipan pola
-  pemeriksaan di seksi Delta 8-12; per D12-4, angka report untuk dirinya
-  sendiri tidak dicantumkan). "<top-module>": pola sama. "209-211": 0 di
-  ketiga file.
+- "name pending": design 0, inventory 0; di file report sendiri setiap hit
+  adalah kutipan pola pemeriksaan, tanpa angka (pola yang sama muncul di
+  seksi Delta 8-12). "<top-module>": pola sama. "209-211": design 0,
+  inventory 0.
 - Sumber entity dan output render tidak berubah: blok source contoh, blok
   output render 20 baris, dan blok dalil 4 baris identik dengan yang
   dikutip di Delta 12.
@@ -1090,3 +1091,89 @@ Pelajaran yang dipakai sejak itu: delimiter unik non-EOF dan append pendek.
 Verdict: UNVERIFIED, bukan PASS; cek controller atas cuplikan manifest dan
 label graf, lalu Echo baru, belum berjalan. Exception tambahan selesai;
 stop di handoff.
+
+## Delta 14 (2026-12-09): dua Minor sisa (M1 kalimat riya-checker, M2 angka self-check) dengan snapshot pembanding
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: dua butir Delta 14 dikerjakan; self-check dihitung ulang pada
+snapshot final dengan satuan hit yang jelas. Concern: verifikasi controller
+(diff terhadap `7b1a201`, cek kalimat riya-checker, lalu Echo baru) belum
+berjalan. Koordinasi: Arc 2 tercatat di commit `7b1a201`; perubahan siklus
+ini adalah working tree modification di atas commit itu; tanpa operasi git
+pengubah state dari implementer (hanya `git diff --stat 7b1a201` dan
+`git status` read-only, sesuai permintaan Delta 14).
+
+| SHA | perubahan | file | test/evidence |
+|-----|-----------|------|---------------|
+| N/A (working tree di atas `7b1a201`; operasi git pengubah state dilarang) | M1: semua kalimat yang menyatakan riya-checker tidak mereferensikan entity axiom dikoreksi menjadi fakta yang benar (riya-checker.vdl baris 7 memuat `based_on [axiom-zero]`, jadi tepi axiom-nya entity-level; yang tidak dipakainya adalah entity dalil, sehingga tepi dalil murni type-level lewat framework-contract); tiga lokasi dikoreksi (inventaris konsekuensi (b), desain konvensi konten, desain opsi (i) rejected); graf tidak diubah | C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md (konsekuensi (b), opsi (i) rejected); C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (konvensi konten, opsi (i) rejected) | Fakta diverifikasi sendiri: `riya-checker/riya-checker.vdl` baris 7 `based_on [axiom-zero]`; grep revelation di riya-checker = 0; grep sisa klaim salah = hanya satu hit yang benar untuk human-os ("it references no axiom entity yet") |
+| N/A | M2: angka hitungan untuk file report sendiri dihapus dari self-check Delta 12 dan Delta 13; untuk report cukup pernyataan bahwa setiap hit adalah kutipan pola pemeriksaan; angka desain dan inventaris dipertahankan dengan satuan kemunculan pola dan dihitung ulang pada snapshot final | report-cadence-amend1.md (Self-check Delta 12 dan Delta 13) | Hasil hitung ulang snapshot final di Self-check di bawah; angka Delta 13 terverifikasi sama |
+| N/A | Snapshot pembanding: `git diff --stat 7b1a201` dijalankan (read-only) dan hasilnya tercantum di Self-check; hanya empat file dokumen arc yang berubah, termasuk `brief-cadence-amend1.md` yang isinya milik controller | report (seksi Delta 14, Self-check) | Output `git diff --stat 7b1a201` dikutip apa adanya di bawah |
+
+### Status temuan Re-review 10
+
+| # | Status | Bukti |
+|---|--------|-------|
+| M1 | Tertutup | Tiga kalimat dikoreksi; graf tidak disentuh (sesuai Delta 14); klaim salah yang tersisa nol (satu hit tersisa benar untuk human-os) |
+| M2 | Tertutup | Angka report dihapus dari self-check Delta 12 dan 13; angka desain/inventaris dihitung ulang pada snapshot final |
+
+### Self-check ulang (snapshot final; satuan: kemunculan pola per file)
+
+- Em dash (U+2014): design 0 baris, inventory 0 baris, report 0 baris.
+- "proposal" (design): 1 kemunculan, kalimat "the direct-declaration
+  strictness proposal is rejected" (mendeskripsikan proposal yang ditolak).
+- "proposed" (design): 2 kemunculan, keduanya sah: "a proposed `vdl module
+  diff`" (alat masa depan yang ditunda) dan "build error proposed?"
+  (pertanyaan terbuka seksi 5 di daftar penutup).
+- "proposed definition" (design dan inventory): 0. "waits for the owner":
+  0. "promotes" (design): 0. "open question"/"Open question" (design): 0.
+  "must declare" (design dan inventory): 0.
+- "library" (design): 4 kemunculan, semuanya konteks flag yang dihapus atau
+  opsi yang ditolak; (inventory): 0.
+- "machine-checkable" (design): 2 kemunculan, keduanya sah: deskripsi sifat
+  contract declared mapping (seksi 2) dan manfaat alat masa depan yang
+  sudah bertanda waktu (seksi 3).
+- "name pending" (design): 0; (inventory): 0; (report): hit di file report
+  sendiri adalah kutipan pola pemeriksaan, tanpa angka sesuai M2.
+  "<top-module>" dan "209-211": design 0, inventory 0; report tanpa angka
+  dengan alasan yang sama.
+- Kalimat klaim riya salah ("references neither axiom nor revelation",
+  "reference no axiom entity" untuk riya-checker): 0 sisa; satu hit
+  "references no axiom entity yet" yang tersisa benar (subjeknya human-os).
+
+### Self-check pembanding: git diff --stat 7b1a201 (read-only)
+
+```
+ docs/crates-phase2-design.md                      | 17 +++++++----
+ docs/plans/crates-phase2/brief-cadence-amend1.md  | 36 +++++++++++++++++++++++
+ docs/plans/crates-phase2/report-cadence-amend1.md | 17 ++++++-----
+ docs/plans/crates-phase2/schema-inventory.md      |  9 +++---
+ 4 files changed, 61 insertions(+), 18 deletions(-)
+```
+
+Hanya empat file dokumen yang berubah sejak `7b1a201`; tidak ada kode,
+test, config, atau staging. `brief-cadence-amend1.md` berisi Delta 14 dari
+controller, bukan sentuhan implementer. Git mencetak warning LF→CRLF
+standar Windows pada tiga file; bukan perubahan isi.
+
+### Angka self-check Delta 13 (verifikasi ulang pada snapshot final)
+
+Semua angka desain dan inventaris di Self-check Delta 13 terverifikasi sama
+pada snapshot final setelah koreksi M1: "proposal" 1 (benar), "proposed" 2
+(sah), "proposed definition" 0, "waits for the owner" 0, "library" design 4
+/ inventory 0, "machine-checkable" design 2 / inventory 0, "promotes" 0,
+"open question" 0, "must declare" 0, "name pending" design 0 / inventory 0.
+Angka untuk file report sendiri sudah dihapus sesuai M2.
+
+### Pertanyaan owner (tetap terbuka, tidak berubah)
+
+1. Compiler-side sub-questions: namespace `vocabulary` dan
+   `framework-contract` + disjoint; bump wildcard-ambiguity dan dalil
+   locator; konflik destinasi, `out_dir`, varian graph per module.
+2. Keputusan standar konten: dead surface; duplikasi passages revelation.
+3. Follow-up konten: human-os `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller atas diff `7b1a201` dan
+kalimat riya-checker, lalu Echo baru, belum berjalan. Exception kedua
+selesai; stop di handoff.

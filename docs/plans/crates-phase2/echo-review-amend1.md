@@ -400,3 +400,30 @@ ada edit di luar delta. Temuan isi yang tersisa Minor.
 |---|---|---|---|
 | M1 | Minor | schema-inventory.md:257-263; design.md:973-983 | Keduanya bilang `riya-checker` tidak mereferensikan entity axiom. `riya-checker.vdl:7` memuat `based_on [axiom-zero]`. Graf benar; prosa di sekitarnya salah. |
 | M2 | Minor | report-cadence-amend1.md:1062-1065 | Report final: 8 hit `name pending`, 8 hit `<top-module>`, 4 hit `209-211`. Report menulis 6 dan 0. |
+
+## Re-review 11 (2026-12-09) - Delta 14, dengan snapshot pembanding
+
+> Ditulis controller dari respons Echo (reviewer fresh) apa adanya.
+
+**Status:** DONE_WITH_CONCERNS. **Gate verdict:** FAIL (tiga Minor, tanpa
+Important). Gate gagal pada acceptance M2: self-check final masih mencantumkan
+angka untuk report itu sendiri. M1 tertutup. Diff pembanding membuktikan
+tidak ada perubahan di kode, test, config, cuplikan manifest, sumber entity,
+kutipan render, graf, atau keputusan owner.
+
+### Verifikasi
+
+| Butir | Hasil |
+|---|---|
+| Batas delta | Echo menjalankan `git diff 7b1a201` sendiri. Perubahan di desain dan inventaris terbatas pada dua paragraf riya-checker per dokumen; kedua brief hanya menambah dispatch. Tanpa staged diff, file untracked non-ignored, atau error whitespace. |
+| M1 | Tertutup. `riya-checker.vdl:7` `based_on [axiom-zero]`; nol hit `revelation` di direktori riya-checker. Klaim "tidak mereferensikan axiom" yang tersisa membahas human-os. |
+| M2 | Sebagian. Angka desain dan inventaris cocok dengan hitung ulang (`proposal` 1, `proposed` 2, `library` 4, `machine-checkable` 2; inventaris 0 dan 0). |
+| Build, test, render | Tidak diulang; cuplikan yang dirender tidak berubah. |
+
+### Findings (Minor)
+
+| # | file:line | Alasan |
+|---|---|---|
+| 1 | report-cadence-amend1.md:983, 1048, 1123 | Self-check Delta 14 masih menulis `report 0 baris` untuk U+2014; self-check Delta 12 dan 13 juga masih menghitung report untuk pola itu. Angkanya tidak salah. |
+| 2 | report-cadence-amend1.md:1145-1157 | Kutipan `git diff --stat` (4 file, 61+/18-) adalah snapshot antara, bukan diff final (5 file termasuk brief Echo, 182+/20-). |
+| 3 | design.md:973-981; schema-inventory.md:259-264 | `for type declarations alone` terbaca bertentangan dengan kalimat berikutnya soal referensi entity riya-checker ke axiom. |

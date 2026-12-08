@@ -212,8 +212,10 @@ rejected alternative: fusing `framework` into the axiom module's existing
 schema block (a module holds at most one schema block, so it would have
 been an edit of that block) would have saved a module, but it would have
 mixed layers: a major bump of module axiom, active content, would have
-reached every framework module, including human-os and riya-checker, which
-reference no axiom entity. The owner's concept definition (a framework is
+reached every framework module. For human-os that reach would be type-only
+today (it references no axiom entity yet, its `based_on` being the
+confirmed content follow-up); riya-checker does reference an axiom entity
+(`based_on [axiom-zero]`). The owner's concept definition (a framework is
 the unity layer above separate inquiries) points the same way.
 
 Implied module dependency graph under the decided option (b) with the
@@ -255,10 +257,11 @@ Consequences of (b), stated as paid:
 - Validation order follows the graph: dalil, middle, axiom module, framework
   owner, then the content modules.
 - Every framework module depends on dalil and the axiom owner for type
-  declarations alone. For riya-checker, which references neither axiom nor
-  revelation entities anywhere, the dalil edge is a pure type-level cost;
-  the entity-level statement "riya-checker needs no dalil" is corrected:
-  true at the entity level, false at the type level. For human-os the axiom
+  declarations alone. For riya-checker, which references an axiom entity
+  (`based_on [axiom-zero]`) but no revelation entities anywhere, the axiom
+  edge is entity-level while the dalil edge is a pure type-level cost; the
+  entity-level statement "riya-checker needs no dalil" is corrected: true
+  at the entity level, false at the type level. For human-os the axiom
   edge is a design confirmation (owner, 2026-12-06), not a cost; the
   missing `based_on` is the content follow-up above.
 - Every module manifest declares dependencies so that its closure holds

@@ -974,10 +974,12 @@ Consequences, stated as paid:
   universal-inversion) depends on framework-contract, the axiom module,
   dalil, and vocabulary, in that order, for type declarations alone;
   dalil, as the base owner, depends on none of them. For riya-checker,
-  which references neither axiom nor revelation entities anywhere, the
-  dalil edge is a pure type-level cost; the earlier entity-level statement
-  "riya-checker needs no dalil" is corrected: true at the entity level,
-  false at the type level. For human-os the axiom edge is not a cost: the
+  which references an axiom entity (`based_on [axiom-zero]` in
+  `riya-checker/riya-checker.vdl`) but no revelation entities anywhere,
+  the axiom edge is entity-level while the dalil edge is a pure type-level
+  cost; the earlier entity-level statement "riya-checker needs no dalil"
+  is corrected: true at the entity level, false at the type level. For
+  human-os the axiom edge is not a cost: the
   owner confirmed (2026-12-06) that human-os is meant to be axiom-based, so
   the edge is a design confirmation; its missing `based_on` today is a
   content gap recorded as follow-up below.
@@ -1011,8 +1013,11 @@ schema block (a module holds at most one schema block, so it would have
 been an edit of that block) would have saved a module, but it would have
 mixed layers: framework modules would have depended on module axiom, so a
 major bump of that active content module would have reached every framework
-module, including human-os and riya-checker, which reference no axiom
-entity at all. The owner's concept definition points the same way: the
+module. For human-os that reach would be type-only today (it references no
+axiom entity yet, its `based_on` being the confirmed content follow-up);
+riya-checker does reference an axiom entity (`based_on [axiom-zero]` in
+`riya-checker/riya-checker.vdl`). The owner's concept definition points the
+same way: the
 framework is the unity layer above the inquiries, so housing it inside one
 inquiry's module sits the unity under a part. The decided names:
 `vocabulary` for the middle module, `framework-contract` for the top

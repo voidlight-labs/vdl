@@ -368,3 +368,34 @@ human-os hanya ke framework-contract dan dalil.
 
 Pisahkan gate verdict (PASS/FAIL) dari sisa Minor. Report: format sama
 seperti seksi Report di atas.
+
+## Re-review 11 (2026-12-09) - Delta 14, dengan snapshot pembanding
+Siklus: exception kedua owner ("komit, satu delta untuk dua Minor, review
+sekali, komit lagi"). Siklus terakhir; reviewer baru, independen.
+Snapshot: working tree di atas commit `7b1a201` setelah Delta 14 di
+brief-cadence-amend1.md. Untuk pertama kali batas delta BISA diperiksa:
+jalankan `git diff 7b1a201` sendiri. Baca tambahan: seksi Delta 14 di brief
+implementasi dan di report; Re-review 10 di echo-review-amend1.md.
+
+Yang dinilai:
+1. Batas delta: `git diff 7b1a201` hanya menyentuh kalimat riya-checker di
+   dokumen desain dan inventaris, serta report (seksi baru dan koreksi
+   angka). Cuplikan manifest, sumber entity, kutipan render, graf, dan
+   keputusan owner tidak berubah. Tidak ada perubahan kode, test, config.
+2. M1 tertutup: tidak ada lagi kalimat yang menyatakan riya-checker tidak
+   mereferensikan entity axiom. Fakta yang dipakai benar terhadap
+   `F:\voidlight-master-codex\riya-checker\riya-checker.vdl` (beri izin baca
+   file itu, baca saja): `based_on [axiom-zero]`, dan nol referensi
+   `revelation` di direktori riya-checker.
+3. M2 tertutup: report tidak lagi mencantumkan angka hitungan untuk dirinya
+   sendiri; angka desain dan inventaris dinyatakan dengan satuan hit dan
+   cocok dengan snapshot final (ulang minimal tiga angka).
+4. Regresi: tidak ada klaim baru yang salah di teks yang diubah.
+
+Verifikasi controller yang sudah jalan (bukan pengganti review lo):
+`git diff --stat 7b1a201` = empat file dokumen (desain 17 baris, brief 36,
+report 103, inventaris 15); diff desain dan inventaris hanya berisi kalimat
+riya-checker.
+
+Pisahkan gate verdict (PASS/FAIL) dari sisa Minor. Report: format sama
+seperti seksi Report di atas.

@@ -718,3 +718,39 @@ Verifikasi tambahan:
 - implementer: grep root `soul.revelation.quran.13.28` di cuplikan manifest
   consumer = 0; sumber entity dan klaim baris render tidak berubah.
 - controller: cek cuplikan manifest dan label graf, lalu Echo baru.
+
+## Delta 14 (2026-12-09) - dua Minor sisa, dengan snapshot pembanding
+Siklus: exception kedua, disetujui owner 2026-12-09 ("2": komit, lalu satu
+delta terakhir untuk dua Minor, review sekali, komit lagi).
+Satu target sempit; stop setelah handoff.
+Pemicu: batch temuan Re-review 10.
+Berlaku di atas seksi sebelumnya; yang tidak disebut tetap sama.
+Temuan: seksi "Re-review 10" di docs/plans/crates-phase2/echo-review-amend1.md.
+
+Snapshot pembanding: commit `7b1a201`. Diff lo sekarang bisa diperiksa
+terhadap commit itu. Ubah HANYA yang disebut di bawah.
+
+Yang berubah:
+1. M1: koreksi kalimat yang menyatakan `riya-checker` tidak mereferensikan
+   entity axiom (Echo menunjuk schema-inventory.md sekitar :257-263 dan
+   design.md sekitar :973-983; cari sendiri semua kemunculannya). Fakta:
+   `F:\voidlight-master-codex\riya-checker\riya-checker.vdl` baris 7
+   memuat `based_on [axiom-zero]`, jadi riya-checker mereferensikan entity
+   axiom dan punya tepi langsung ke module axiom. Yang benar: riya-checker
+   tidak memakai entity dalil (nol referensi `revelation`), tetapi tetap
+   butuh type dalil di closure-nya lewat `framework-contract`. Graf sudah
+   benar dan tidak diubah.
+2. M2: di report, hapus angka hitungan untuk file report sendiri. Untuk
+   report cukup pernyataan bahwa hit adalah kutipan pola pemeriksaan.
+   Angka untuk desain dan inventaris dipertahankan dengan satuan hit, dan
+   dihitung ulang pada snapshot final.
+3. Perbarui report (seksi Delta 14) dan self-check.
+
+Larangan tetap: tanpa perubahan kode, test, config; tanpa menulis di repo
+lain; tanpa operasi git; tanpa mengubah keputusan owner; tanpa menyentuh
+cuplikan manifest, sumber entity, atau kutipan render.
+
+Verifikasi tambahan:
+- implementer: `git diff --stat 7b1a201` menunjukkan hanya file yang
+  dimaksud; sebutkan di report.
+- controller: cek diff terhadap `7b1a201`, lalu Echo baru.
