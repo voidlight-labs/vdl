@@ -436,3 +436,53 @@ Verdict: lima butir Delta 2 selesai (butir 5 minor dikerjakan, bukan
 dilewati); kedua temuan Important ditangani sesuai adjudikasi: refusal
 dikunci kontrak lewat plan.md + test, klaim splice dikoreksi di report
 dan cli.md; gate menunggu verifikasi controller dan Echo.
+
+## CI fix 1
+
+Tanggal: 2026-12-09. Trigger: PR `voidlight-labs/vdl#3` (`9a22a61`) merah di
+job `Test (ubuntu-latest)` (run `48199553183`); test
+`plan_does_not_schedule_symlinked_folders_pointing_outside_the_project`
+gagal karena asersi `moves().is_empty()` terlalu luas. Fixture sengaja
+menaruh deklarasi head `p.attack-vectors` di file `attack-vectors.vdl`,
+jadi move `attack-vectors.vdl` -> `vessel.vdl` memang dijadwalkan oleh
+`head_file_moves` (`plan_path_map`). Analisa controller dicek ulang
+terhadap kode dan akurat: skip folder symlink eksternal ada di
+`plan_path_map` (containment via `canonical_anchor`), kode produksi tidak
+disentuh.
+
+Perubahan (hanya `src/rename.rs`, satu test `#[cfg(unix)]`, asersi
+diganti tiga butir sesuai brief):
+
+1. Tidak ada move folder sama sekali (`!m.is_folder` untuk semua move).
+2. Tidak ada move yang `from` berada di dalam `.links` (folder symlink
+   eksternal beserta isinya tidak boleh terjadwalkan).
+3. Tepat satu move tersisa: `root/attack-vectors.vdl` ->
+   `root/vessel.vdl`, `is_folder == false` (perbandingan slice penuh
+   terhadap `PathMove` yang diharapkan).
+
+Bukti:
+
+- `git diff --stat`: hanya `src/rename.rs`, 24 insertions, 3 deletions
+  (file laporan ini menyusul sebagai file kedua yang disebut brief).
+- `cargo test --lib rename` (Windows, `feature/rename-v3`, `9a22a61`
+  + delta ini): 13 passed, 0 failed. Test CI-1 tidak ikut terkompilasi
+  di Windows (`cfg(unix)`), angka ini hanya membuktikan tidak ada
+  regresi pada modul rename.
+- `rustfmt --check src/rename.rs`: bersih (exit 0).
+- Tidak ada lingkungan Linux lokal; bukti perilaku asersi baru menunggu
+  CI ubuntu. Verifikasi compile asersi juga tidak mungkin lokal karena
+  test hanya dikompilasi di target unix.
+
+Tidak terverifikasi di Windows:
+
+- Kompilasi dan eksekusi test
+  `plan_does_not_schedule_symlinked_folders_pointing_outside_the_project`
+  dengan asersi baru (menunggu CI ubuntu; kalau `moves` ternyata
+  berisi lebih dari satu move atau `from`-nya beda bentuk path,
+  asersi slice penuh akan gagal dan menampilkan isi `moves`).
+
+Tidak dilakukan: commit dan push (dilarang brief), perubahan kode
+produksi, perubahan test lain.
+
+Status: DONE
+Gate verdict: N/A (bukan milik implementasi)

@@ -139,3 +139,26 @@ project.
 
 `plan.md:3` masih berstatus "draft, menunggu approval owner" padahal ROADMAP
 mencatat done.
+
+## Review CI fix 1 (2026-12-09)
+
+Teks review di bawah ditulis controller menyalin response echo fresh
+(independen, bukan instans cadence). Brief: `brief-cadence-ci-fix-1.md`.
+
+| Severity | Lokasi | Bukti |
+|---|---|---|
+| Minor | `docs/plans/rename-v3/report-cadence.md:467-471` | Laporan mencatat `cargo test --lib rename`: 13 lulus, 0 gagal, dan dengan benar mengecualikan test `cfg(unix)`. Frasa "membuktikan tidak ada regresi pada modul rename" terlalu luas. Hasil yang dilaporkan cuma menunjukkan 13 test yang dijalankan di Windows tidak gagal. Echo tidak menjalankan ulang Cargo atau rustfmt. |
+
+- **A. Diagnosis valid untuk fixture ini.** `collect_directories` masuk ke `.links` dan mengikuti symlink lewat `fs::metadata`; target `outside` kosong, jadi tidak ada descendant yang menjadi kandidat. `plan_path_map` melewati `.links` karena namanya tidak cocok dan melewati `.links/attack-vectors` karena target kanoniknya sibling di luar `root`. Tidak ada folder terjadwal. Dari dua sumber, `schema.vdl` bukan head dan tidak berada di folder yang dipindah; hanya `attack-vectors.vdl` yang memenuhi `head_file_moves`, sehingga dijadwalkan ke `vessel.vdl`. Asersi lama menolak move yang sah itu.
+- **B. Ketiga butir brief tercakup.** `all` pertama menolak move folder; `all` kedua menolak setiap `from` dengan prefix komponen `root/.links`, termasuk symlink itu sendiri. Asersi terakhir mewajibkan tepat satu move dengan `from`, `to`, dan `is_folder` yang benar. Jadi dua asersi negatif tidak bisa membuat hasil kosong lolos. Fixture ini tidak menguji isi target eksternal yang tidak kosong.
+- **C. Pemeriksaan manual tidak menemukan hambatan kompilasi di Linux.** `moves()` mengembalikan `&[PathMove]`; `iter().all(...)` memberi closure `&PathMove`, dan `is_folder` bertipe `bool`. `root.join(...)` menghasilkan `PathBuf`, cocok untuk field `from` dan `to` serta argumen `starts_with`, yang menerima `AsRef<Path>`. `expected` bertipe `[PathMove; 1]` dan `as_slice()` menghasilkan `&[PathMove]`. `PathMove` derive `Debug, Clone, PartialEq, Eq, PartialOrd, Ord`: `assert_eq!` perlu `PartialEq` dan `Debug`, dan format `{:?}` juga didukung. Planner memanggil `moves.sort()`; untuk satu elemen, urutan tidak berpengaruh. Di Linux, prefix dan kesetaraan path dibandingkan per komponen, bukan lewat resolusi symlink. Loader mempertahankan path dari root fixture dan planner memakai kanonikalisasi hanya untuk containment, jadi tidak ada perbedaan bentuk path yang terlihat. Test bisa gagal sebelum asersi jika operasi setup, load, atau plan mengembalikan error; asersi sendiri gagal jika jumlah move, salah satu path, atau flag berbeda dari ekspektasi.
+- **D. Batas delta sesuai.** Diff terhadap `9a22a61` hanya mengubah satu test di `src/rename.rs:1731-1756` dan menambah seksi laporan di `docs/plans/rename-v3/report-cadence.md:440-488`. Brief dispatch sendiri terlihat sebagai file untracked, terpisah dari delta tracked. Selain catatan Minor di atas, laporan membedakan bukti Windows dari hasil Linux yang belum ada.
+- **E. Dokumentasi masih akurat.** `AGENTS.md:199-202` tidak perlu diubah. Guard `#[cfg(unix)]` tetap ada dan kode containment tidak berubah.
+
+Status laporan cadence: DONE untuk delta dan pelaporannya.
+
+Gate verdict: UNVERIFIED. Lulus di Linux belum terverifikasi: test ini tidak
+bisa dikompilasi atau dijalankan di mesin Windows ini tanpa lingkungan Linux,
+dan tidak ada lingkungan Linux yang bisa dipakai. Bukti menunggu CI ubuntu.
+
+Shortcut ledger: tidak ada di delta CI-1.

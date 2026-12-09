@@ -1728,10 +1728,31 @@ entity \"Page\" attack-vectors { field \"label\" \"Head\" }
 
         let project = crate::project::load_schema_project(&root).expect("project loads");
         let plan = plan(&project, "p.attack-vectors", "p.vessel").expect("plan");
+        let moves = plan.path_map.moves();
+        // The external symlink folder itself must never be scheduled.
         assert!(
-            plan.path_map.moves().is_empty(),
-            "an external symlink named like the chain must not be scheduled: {:?}",
-            plan.path_map.moves()
+            moves.iter().all(|m| !m.is_folder),
+            "an external symlink named like the chain must not schedule folder moves: {:?}",
+            moves
+        );
+        assert!(
+            moves
+                .iter()
+                .all(|m| !m.from.starts_with(root.join(".links"))),
+            "no move may originate inside the external symlink folder: {:?}",
+            moves
+        );
+        // The head's declaration file is renamed by design; that is the only move.
+        let expected = [PathMove {
+            from: root.join("attack-vectors.vdl"),
+            to: root.join("vessel.vdl"),
+            is_folder: false,
+        }];
+        assert_eq!(
+            moves,
+            expected.as_slice(),
+            "only the head file move must stay scheduled: {:?}",
+            moves
         );
     }
 }
