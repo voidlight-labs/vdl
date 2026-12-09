@@ -972,8 +972,10 @@ Consequences, stated as paid:
   framework owner, decided 2026-12-07).
 - Every content module (divine-alignment, human-os, riya-checker,
   universal-inversion) depends on framework-contract, the axiom module,
-  dalil, and vocabulary, in that order, for type declarations alone;
-  dalil, as the base owner, depends on none of them. For riya-checker,
+  dalil, and vocabulary, in that order; the type declarations are the
+  minimum reason for those dependencies, not the only one (riya-checker
+  also references an axiom entity directly through `based_on`); dalil, as
+  the base owner, depends on none of them. For riya-checker,
   which references an axiom entity (`based_on [axiom-zero]` in
   `riya-checker/riya-checker.vdl`) but no revelation entities anywhere,
   the axiom edge is entity-level while the dalil edge is a pure type-level

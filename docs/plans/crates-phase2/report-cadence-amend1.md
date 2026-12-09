@@ -754,7 +754,8 @@ atas commit `400cd06`; tanpa operasi git pengubah state dari implementer.
 
 ### Self-check ulang (snapshot final, hasil aktual)
 
-- Em dash (U+2014): design 0, inventory 0, report 0.
+- Em dash (U+2014): design 0, inventory 0; di file report sendiri setiap
+  hit adalah kutipan pola pemeriksaan.
 - "proposal" (design): 1 hit, kalimat "the direct-declaration strictness
   proposal is rejected" (mendeskripsikan proposal yang ditolak).
 - "proposed" (design): 2 hit, keduanya sah: "a proposed `vdl module diff`"
@@ -980,7 +981,8 @@ pernah menetapkan bentuk path, jadi tidak ada kontradiksi.
 
 ### Self-check ulang (snapshot final, satuan kemunculan pola)
 
-- Em dash (U+2014): design 0, inventory 0, report 0.
+- Em dash (U+2014): design 0, inventory 0; di file report sendiri setiap
+  hit adalah kutipan pola pemeriksaan.
 - "name pending": design 0, inventory 0; di file report sendiri setiap hit
   adalah kutipan pola pemeriksaan, tanpa angka - semuanya kutipan pola grep
   di seksi Delta 8-9 dan 12, bukan penanda aktif. "<top-module>": design 0,
@@ -1045,7 +1047,8 @@ dari implementer.
 
 ### Self-check ulang (snapshot final, satuan: kemunculan pola per file)
 
-- Em dash (U+2014): design 0 baris, inventory 0 baris, report 0 baris.
+- Em dash (U+2014): design 0 baris, inventory 0 baris; di file report
+  sendiri setiap hit adalah kutipan pola pemeriksaan.
 - "proposal" (design): 1 kemunculan, kalimat "the direct-declaration
   strictness proposal is rejected" (mendeskripsikan proposal yang ditolak).
 - "proposed" (design): 2 kemunculan, keduanya sah: "a proposed `vdl module
@@ -1120,7 +1123,8 @@ pengubah state dari implementer (hanya `git diff --stat 7b1a201` dan
 
 ### Self-check ulang (snapshot final; satuan: kemunculan pola per file)
 
-- Em dash (U+2014): design 0 baris, inventory 0 baris, report 0 baris.
+- Em dash (U+2014): design 0 baris, inventory 0 baris; di file report
+  sendiri setiap hit adalah kutipan pola pemeriksaan.
 - "proposal" (design): 1 kemunculan, kalimat "the direct-declaration
   strictness proposal is rejected" (mendeskripsikan proposal yang ditolak).
 - "proposed" (design): 2 kemunculan, keduanya sah: "a proposed `vdl module
@@ -1142,7 +1146,10 @@ pengubah state dari implementer (hanya `git diff --stat 7b1a201` dan
   "reference no axiom entity" untuk riya-checker): 0 sisa; satu hit
   "references no axiom entity yet" yang tersisa benar (subjeknya human-os).
 
-### Self-check pembanding: git diff --stat 7b1a201 (read-only)
+### Self-check pembanding: git diff --stat 7b1a201 (read-only; snapshot antara)
+
+Kutipan di bawah adalah snapshot antara saat handoff Delta 14, bukan diff
+final; diff final diukur terhadap commit `4bb3c5a` (lihat seksi Delta 15).
 
 ```
  docs/crates-phase2-design.md                      | 17 +++++++----
@@ -1152,7 +1159,8 @@ pengubah state dari implementer (hanya `git diff --stat 7b1a201` dan
  4 files changed, 61 insertions(+), 18 deletions(-)
 ```
 
-Hanya empat file dokumen yang berubah sejak `7b1a201`; tidak ada kode,
+Hanya empat file dokumen yang berubah sejak `7b1a201` pada snapshot antara
+itu; tidak ada kode,
 test, config, atau staging. `brief-cadence-amend1.md` berisi Delta 14 dari
 controller, bukan sentuhan implementer. Git mencetak warning LF→CRLF
 standar Windows pada tiga file; bukan perubahan isi.
@@ -1177,3 +1185,72 @@ Angka untuk file report sendiri sudah dihapus sesuai M2.
 Verdict: UNVERIFIED, bukan PASS; cek controller atas diff `7b1a201` dan
 kalimat riya-checker, lalu Echo baru, belum berjalan. Exception kedua
 selesai; stop di handoff.
+
+## Delta 15 (2026-12-09): tiga Minor sisa (angka report, label snapshot antara, frasa type declarations)
+
+Status: DONE_WITH_CONCERNS
+Gate verdict: UNVERIFIED
+
+Alasan: tiga butir Delta 15 dikerjakan; self-check dihitung ulang pada
+snapshot final. Concern: verifikasi controller (`git diff 4bb3c5a`, cek
+frasa dan self-check, lalu Echo baru) belum berjalan. Koordinasi: Arc 2
+tercatat di commit `4bb3c5a`; perubahan siklus ini adalah working tree
+modification di atas commit itu; tanpa operasi git pengubah state dari
+implementer (hanya `git status` dan `git log` read-only).
+
+| SHA | perubahan | file | test/evidence |
+|-----|-----------|------|---------------|
+| N/A (working tree di atas `4bb3c5a`; operasi git pengubah state dilarang) | Butir 1: angka hitungan untuk file report sendiri dihapus dari self-check yang disentuh Delta 12, 13, dan 14 (termasuk "report 0 baris" untuk U+2014); untuk report cukup pernyataan bahwa setiap hit adalah kutipan pola pemeriksaan; angka desain dan inventaris dipertahankan dengan satuan kemunculan pola | C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence-amend1.md (Self-check Delta 12, 13, 14) | Grep "report 0" dan "report 0 baris" di seksi Delta 12-14 = 0 sisa; sisa penyebutan report di seksi Delta 11 berada di luar batas butir ini dan dibiarkan sebagai histori |
+| N/A | Butir 2: kutipan `git diff --stat 7b1a201` di seksi Delta 14 dilabeli snapshot antara (bukan diff final), dengan penunjuk bahwa diff final diukur terhadap `4bb3c5a` | report-cadence-amend1.md (Self-check pembanding Delta 14) | Redaksi "snapshot antara saat handoff Delta 14, bukan diff final" terpasang |
+| N/A | Butir 3: frasa "for type declarations alone" diganti di desain dan inventaris dengan kalimat yang menyatakan kebutuhan type sebagai alasan minimum dependensi, bukan satu-satunya alasan (riya-checker juga punya referensi entity ke axiom lewat `based_on [axiom-zero]`) | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (konvensi konten); C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md (konsekuensi (b)) | Grep "for type declarations alone" = 0 di kedua dokumen |
+
+### Status temuan Re-review 11
+
+| # | Status | Bukti |
+|---|--------|-------|
+| 1 | Tertutup | Angka report dihapus dari self-check Delta 12, 13, 14; sisa hanya pernyataan kutipan pola |
+| 2 | Tertutup | Kutipan diff-stat dilabeli snapshot antara; diff final = `4bb3c5a` |
+| 3 | Tertutup | Frasa diganti di kedua dokumen; kontradiksi dengan referensi entity riya-checker ke axiom hilang |
+
+### Self-check ulang (snapshot final, satuan: kemunculan pola per file; report sendiri tanpa angka)
+
+- Em dash (U+2014): design 0 baris, inventory 0 baris; di file report
+  sendiri setiap hit adalah kutipan pola pemeriksaan.
+- "proposal" (design): 1 kemunculan, kalimat "the direct-declaration
+  strictness proposal is rejected" (mendeskripsikan proposal yang ditolak).
+- "proposed" (design): 2 kemunculan, keduanya sah: "a proposed `vdl module
+  diff`" (alat masa depan yang ditunda) dan "build error proposed?"
+  (pertanyaan terbuka seksi 5 di daftar penutup).
+- "proposed definition", "waits for the owner", "promotes", "open
+  question"/"Open question", "must declare", "name pending",
+  "<top-module>", "209-211", dan "for type declarations alone": semuanya 0
+  di design dan inventory.
+- "library" (design): 4 kemunculan, semuanya konteks flag yang dihapus
+  atau opsi yang ditolak; (inventory): 0.
+- "machine-checkable" (design): 2 kemunculan, keduanya sah: deskripsi sifat
+  contract declared mapping (seksi 2) dan manfaat alat masa depan yang
+  sudah bertanda waktu (seksi 3).
+- Untuk file report sendiri: setiap hit pada pola-pola di atas adalah
+  kutipan pola pemeriksaan di seksi Delta 8-14, tanpa angka sesuai butir
+  ini. Seksi self-check Delta 11 dibiarkan apa adanya karena berada di
+  luar batas butir 1.
+- git status: `M docs/crates-phase2-design.md`,
+  `M docs/plans/crates-phase2/schema-inventory.md`,
+  `M docs/plans/crates-phase2/report-cadence-amend1.md` (milik arc ini),
+  `M docs/plans/crates-phase2/brief-cadence-amend1.md`,
+  `M docs/plans/crates-phase2/brief-echo-amend1.md`,
+  `M docs/plans/crates-phase2/echo-review-amend1.md` (milik
+  controller/Echo, tidak disentuh implementer); di atas commit `4bb3c5a`;
+  tanpa operasi git pengubah state dari implementer.
+
+### Pertanyaan owner (tetap terbuka, tidak berubah)
+
+1. Compiler-side sub-questions: namespace `vocabulary` dan
+   `framework-contract` + disjoint; bump wildcard-ambiguity dan dalil
+   locator; konflik destinasi, `out_dir`, varian graph per module.
+2. Keputusan standar konten: dead surface; duplikasi passages revelation.
+3. Follow-up konten: human-os `based_on`.
+
+Verdict: UNVERIFIED, bukan PASS; cek controller (`git diff 4bb3c5a`, frasa,
+self-check) dan Echo baru belum berjalan. Exception ketiga selesai; stop
+di handoff.

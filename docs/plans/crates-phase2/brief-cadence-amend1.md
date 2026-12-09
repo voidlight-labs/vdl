@@ -754,3 +754,33 @@ Verifikasi tambahan:
 - implementer: `git diff --stat 7b1a201` menunjukkan hanya file yang
   dimaksud; sebutkan di report.
 - controller: cek diff terhadap `7b1a201`, lalu Echo baru.
+
+## Delta 15 (2026-12-09) - tiga Minor sisa, disetujui owner
+Siklus: exception ketiga, disetujui owner 2026-12-09 ("sekalian tutup").
+Satu target sempit; stop setelah handoff.
+Pemicu: batch temuan Re-review 11.
+Berlaku di atas seksi sebelumnya; yang tidak disebut tetap sama.
+Temuan: seksi "Re-review 11" di docs/plans/crates-phase2/echo-review-amend1.md.
+Snapshot pembanding: commit `4bb3c5a`. Ubah HANYA yang disebut di bawah.
+
+Yang berubah:
+1. Laporan: hapus setiap angka hitungan untuk file report sendiri di
+   seksi self-check yang disentuh Delta 12, 13, dan 14 (termasuk "report 0
+   baris" untuk U+2014). Untuk report cukup pernyataan bahwa hit adalah
+   kutipan pola pemeriksaan. Angka desain dan inventaris dipertahankan
+   dengan satuan hit.
+2. Laporan: kutipan `git diff --stat` di seksi Delta 14 dilabeli snapshot
+   antara, bukan diff final.
+3. Dokumen desain dan inventaris: frasa "for type declarations alone"
+   diganti kalimat yang menyatakan kebutuhan type sebagai alasan minimum
+   dependensi, bukan satu-satunya alasan (riya-checker juga punya referensi
+   entity ke axiom).
+4. Tambah seksi Delta 15 di report; untuk dirinya sendiri tanpa angka.
+
+Larangan tetap: tanpa perubahan kode, test, config; tanpa menulis di repo
+lain; tanpa operasi git; tanpa mengubah keputusan owner; tanpa menyentuh
+cuplikan manifest, sumber entity, atau kutipan render.
+
+Verifikasi tambahan:
+- implementer: sebut di report bahwa diff diukur terhadap `4bb3c5a`.
+- controller: `git diff 4bb3c5a`, lalu Echo baru.

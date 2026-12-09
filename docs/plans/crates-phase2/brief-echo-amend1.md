@@ -399,3 +399,35 @@ riya-checker.
 
 Pisahkan gate verdict (PASS/FAIL) dari sisa Minor. Report: format sama
 seperti seksi Report di atas.
+
+## Re-review 12 (2026-12-09) - Delta 15, dengan snapshot pembanding
+Siklus: exception ketiga owner ("sekalian tutup"). Siklus terakhir; reviewer
+baru, independen.
+Snapshot: working tree di atas commit `4bb3c5a` setelah Delta 15 di
+brief-cadence-amend1.md. Jalankan `git diff 4bb3c5a` sendiri. Baca tambahan:
+seksi Delta 15 di brief implementasi dan di report; Re-review 11 di
+echo-review-amend1.md.
+
+Yang dinilai:
+1. Batas delta: `git diff 4bb3c5a` hanya menyentuh kalimat "alasan minimum"
+   di dokumen desain dan inventaris, serta report (seksi baru dan koreksi
+   angka). Cuplikan manifest, sumber entity, kutipan render, graf, dan
+   keputusan owner tidak berubah. Tidak ada perubahan kode, test, config.
+2. Tiga Minor dari Re-review 11 tertutup: (a) report tidak mencantumkan
+   angka hitungan untuk dirinya sendiri di seksi self-check Delta 12, 13,
+   14, dan 15; (b) kutipan diff-stat Delta 14 dilabeli snapshot antara;
+   (c) frasa "for type declarations alone" hilang dan kalimat penggantinya
+   tidak bertentangan dengan kalimat di sebelahnya.
+3. Implementer menyatakan satu sisa di luar batas delta: penyebutan report
+   di self-check Delta 11. Nilai apakah itu memang angka untuk report
+   sendiri dan layak dicatat sebagai sisa.
+4. Regresi: tidak ada klaim baru yang salah di teks yang diubah.
+
+Verifikasi controller yang sudah jalan (bukan pengganti review lo):
+`git diff --stat 4bb3c5a` = empat file dokumen (desain 6 baris, brief 30,
+report 89, inventaris 6); diff desain dan inventaris hanya kalimat
+"minimum reason"; grep frasa lama = 0 di kedua dokumen; label "snapshot
+antara" ada di report.
+
+Pisahkan gate verdict (PASS/FAIL) dari sisa Minor. Report: format sama
+seperti seksi Report di atas.

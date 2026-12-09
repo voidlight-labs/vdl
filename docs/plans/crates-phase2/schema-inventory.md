@@ -256,8 +256,10 @@ Consequences of (b), stated as paid:
 
 - Validation order follows the graph: dalil, middle, axiom module, framework
   owner, then the content modules.
-- Every framework module depends on dalil and the axiom owner for type
-  declarations alone. For riya-checker, which references an axiom entity
+- Every framework module depends on dalil and the axiom owner; the type
+  declarations are the minimum reason for those dependencies, not the only
+  one (riya-checker also references an axiom entity directly through
+  `based_on [axiom-zero]`). For riya-checker, which references an axiom entity
   (`based_on [axiom-zero]`) but no revelation entities anywhere, the axiom
   edge is entity-level while the dalil edge is a pure type-level cost; the
   entity-level statement "riya-checker needs no dalil" is corrected: true

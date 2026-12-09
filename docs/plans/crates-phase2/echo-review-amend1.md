@@ -427,3 +427,31 @@ kutipan render, graf, atau keputusan owner.
 | 1 | report-cadence-amend1.md:983, 1048, 1123 | Self-check Delta 14 masih menulis `report 0 baris` untuk U+2014; self-check Delta 12 dan 13 juga masih menghitung report untuk pola itu. Angkanya tidak salah. |
 | 2 | report-cadence-amend1.md:1145-1157 | Kutipan `git diff --stat` (4 file, 61+/18-) adalah snapshot antara, bukan diff final (5 file termasuk brief Echo, 182+/20-). |
 | 3 | design.md:973-981; schema-inventory.md:259-264 | `for type declarations alone` terbaca bertentangan dengan kalimat berikutnya soal referensi entity riya-checker ke axiom. |
+
+## Re-review 12 (2026-12-09) - Delta 15, dengan snapshot pembanding
+
+> Ditulis controller dari respons Echo (reviewer fresh) apa adanya.
+
+**Status:** DONE_WITH_CONCERNS. **Gate verdict:** FAIL (tiga Minor, tanpa
+Critical atau Important). Tiga temuan Re-review 11 tertutup, tapi Delta 15
+mengedit self-check Delta 11 di luar batas yang disetujui dan menambahkan
+klaim self-check yang keliru. Gate gagal pada batas edit dan akurasi
+laporan implementer, bukan pada dokumen desain.
+
+### Verifikasi
+
+| Butir | Hasil |
+|---|---|
+| Snapshot pembanding | Echo menjalankan `git diff 4bb3c5a`: lima file dokumen (termasuk brief Echo), tanpa staged diff, untracked non-ignored, atau error whitespace. |
+| Batas desain dan inventaris | Masing-masing satu hunk soal alasan minimum dependensi. Cuplikan manifest, sumber entity, kutipan render, graf, keputusan owner tidak berubah. Tanpa perubahan kode, test, config. |
+| Angka report sendiri | Tertutup untuk self-check Delta 12-15. Hitung ulang desain/inventaris cocok. |
+| Diff-stat Delta 14 | Tertutup, dilabeli snapshot antara. |
+| Alasan minimum dependensi | Tertutup. Frasa lama nol hit; redaksi baru cocok dengan `riya-checker.vdl:7`. |
+
+### Findings (Minor, semuanya di file report implementer)
+
+| # | file:line | Alasan |
+|---|---|---|
+| 1 | report-cadence-amend1.md:755-758, 1235-1236 | `report 0` untuk U+2014 ikut dihapus dari self-check Delta 11, padahal seksi baru bilang Delta 11 dibiarkan. |
+| 2 | report-cadence-amend1.md:1233-1235 | Klaim "setiap hit adalah kutipan pola di Delta 8-14" keliru: frasa yang dicari muncul juga di Delta 15 sendiri. |
+| 3 | report-cadence-amend1.md:773-775 (dan :705) | `report 4 hit` untuk `name pending` adalah angka historis untuk report sendiri; tidak berubah terhadap `4bb3c5a`. Sisa historis, di luar scope. |
