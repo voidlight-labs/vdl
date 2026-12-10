@@ -1,0 +1,15 @@
+package soul.alignment.threat-model
+
+import soul.alignment.threat-model.attack-vectors.*
+
+artifact attack-vectors {
+    field "title" "Attack vectors"
+    field "note" """Head of the renamed chain."""
+    field "passages" [
+        signal-attribution-protocol,
+        prose {
+            Mixed prose entry inside passages.
+        },
+        jin-sihir-attack
+    ]
+}

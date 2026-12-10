@@ -26,7 +26,8 @@ use crate::error::{SourceLocation, VdlError, VdlResult};
 use crate::lexer::token::Token;
 use crate::lexer::Span;
 use crate::model::{
-    FieldDecl, FieldKind, FieldValue, ImportDecl, InlineItem, Instance, Schema, SchemaDoc, TypeDecl, Value,
+    FieldDecl, FieldKind, FieldValue, ImportDecl, InlineItem, Instance, PackageDecl, Schema,
+    SchemaDoc, TypeDecl, Value,
 };
 use chumsky::prelude::*;
 use chumsky::Stream;
@@ -103,6 +104,7 @@ pub struct SchemaFragment {
     pub schema: Option<Schema>,
     pub entities: Vec<Instance>,
     pub imports: Vec<ImportDecl>,
+    pub packages: Vec<PackageDecl>,
 }
 
 fn count_schema_blocks(tokens: &[(Token, Span)]) -> usize {
@@ -160,13 +162,20 @@ fn qualified_name(token: &Token) -> Option<&str> {
 fn split_package<'a>(
     tokens: &'a [(Token, Span)],
     file: &Path,
-) -> VdlResult<(Option<&'a str>, &'a [(Token, Span)])> {
+) -> VdlResult<(Option<PackageDecl>, &'a [(Token, Span)])> {
     let [(Token::Package, keyword), rest @ ..] = tokens else {
         return Ok((None, tokens));
     };
-    if let [(name, _), declarations @ ..] = rest {
+    if let [(name, span), declarations @ ..] = rest {
         if let Some(name) = qualified_name(name) {
-            return Ok((Some(name), declarations));
+            return Ok((
+                Some(PackageDecl {
+                    name: name.to_owned(),
+                    span: *span,
+                    source_location: span.to_location(file),
+                }),
+                declarations,
+            ));
         }
     }
     Err(VdlError::Parser {
@@ -183,9 +192,10 @@ fn split_imports<'a>(tokens: &'a [(Token, Span)], file: &Path) -> VdlResult<(Vec
     let mut offset = 0usize;
     while matches!(tokens.get(offset).map(|(t, _)| t), Some(Token::Import)) {
         let (_, span) = &tokens[offset];
-        let Some((Token::Identifier(path), _)) = tokens.get(offset + 1) else {
+        let Some((Token::Identifier(path), target_span)) = tokens.get(offset + 1) else {
             return Err(VdlError::Parser { location: span.to_location(file), message: "expected import path".into() });
         };
+        let target_span = *target_span;
         let (target, wildcard, consumed) = if path.ends_with('.') && matches!(tokens.get(offset + 2).map(|(t, _)| t), Some(Token::Star)) {
             (path.trim_end_matches('.').to_owned(), true, 3)
         } else { (path.clone(), false, 2) };
@@ -196,7 +206,13 @@ fn split_imports<'a>(tokens: &'a [(Token, Span)], file: &Path) -> VdlResult<(Vec
             }
         } else { None };
         let alias_len = usize::from(alias.is_some()) * 2;
-        imports.push(ImportDecl { target, alias, wildcard, source_location: span.to_location(file) });
+        imports.push(ImportDecl {
+            target,
+            target_span,
+            alias,
+            wildcard,
+            source_location: span.to_location(file),
+        });
         offset += consumed + alias_len;
     }
     Ok((imports, &tokens[offset..]))
@@ -247,6 +263,7 @@ pub fn parse_schema_document(
         schema,
         entities: fragment.entities,
         imports: fragment.imports,
+        packages: fragment.packages,
     };
     crate::project::resolve_import_references(&mut doc)?;
     Ok(doc)
@@ -263,7 +280,8 @@ pub fn parse_schema_fragment(
 ) -> VdlResult<SchemaFragment> {
     let file = file.to_path_buf();
 
-    let (package, tokens) = split_package(tokens, &file)?;
+    let (package_decl, tokens) = split_package(tokens, &file)?;
+    let package = package_decl.as_ref().map(|decl| decl.name.clone());
     let (imports, tokens) = split_imports(tokens, &file)?;
     let schema_blocks = count_schema_blocks(tokens);
     if schema_blocks > 1 {
@@ -410,15 +428,18 @@ pub fn parse_schema_fragment(
     let id = string
         .clone()
         .map_with_span(|name, span| (name, span))
-        .or(filter_map(move |span, token: Token| {
-            let name = qualified_name(&token)
-                .ok_or_else(|| Simple::custom(span, "expected an entity name or quoted ID"))?;
-            Ok(match package {
-                Some(package) if !name.contains('.') => format!("{}.{}", package, name),
-                _ => name.to_owned(),
+        .or({
+            let package = package.clone();
+            filter_map(move |span, token: Token| {
+                let name = qualified_name(&token)
+                    .ok_or_else(|| Simple::custom(span, "expected an entity name or quoted ID"))?;
+                Ok(match package.as_deref() {
+                    Some(package) if !name.contains('.') => format!("{}.{}", package, name),
+                    _ => name.to_owned(),
+                })
+                .map(|name| (name, span))
             })
-            .map(|name| (name, span))
-        }));
+        });
 
     let ref_id = string
         .clone()
@@ -508,7 +529,7 @@ pub fn parse_schema_fragment(
                 id_span,
                 values,
                 source_location: span_to_location(span, source, &file),
-                package: package.map(str::to_owned),
+                package: package.clone(),
                 imports: instance_imports.clone(),
             }
         });
@@ -518,7 +539,12 @@ pub fn parse_schema_fragment(
     let document = schema_block.or_not()
         .then(instance.repeated().collect::<Vec<_>>())
         .then_ignore(end())
-        .map(|(schema, entities)| SchemaFragment { schema, entities, imports: imports.clone() });
+        .map(move |(schema, entities)| SchemaFragment {
+            schema,
+            entities,
+            imports: imports.clone(),
+            packages: package_decl.clone().into_iter().collect(),
+        });
 
     // -- Run ----------------------------------------------------------------
 

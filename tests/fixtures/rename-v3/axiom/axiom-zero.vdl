@@ -1,0 +1,7 @@
+package soul.axiom
+
+artifact axiom-zero {
+    field "title" "Axiom zero"
+    field "note" """External observer."""
+    field "cites" [ "soul.alignment.threat-model.attack-vectors.signal-attribution-protocol" ]
+}

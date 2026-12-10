@@ -1,0 +1,11 @@
+package soul.alignment.threat-model.attack-vectors
+
+artifact signal-attribution-protocol {
+    field "title" "Signal attribution protocol"
+    field "note" {
+        Attribution protocol body.
+
+        include soul.alignment.threat-model.attack-vectors.binding-contract
+    }
+    field "passages" [ provenance-ledger ]
+}

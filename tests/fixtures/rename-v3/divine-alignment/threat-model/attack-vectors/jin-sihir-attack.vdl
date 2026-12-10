@@ -1,0 +1,7 @@
+package soul.alignment.threat-model.attack-vectors
+
+artifact jin-sihir-attack {
+    field "title" "Jin sihir attack"
+    field "note" """Attack scenario body."""
+    field "passages" [ binding-contract ]
+}

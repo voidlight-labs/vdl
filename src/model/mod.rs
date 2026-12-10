@@ -23,6 +23,8 @@ pub struct SchemaDoc {
     pub entities: Vec<Instance>,
     /// Imports declared by every source file in this document/project.
     pub imports: Vec<ImportDecl>,
+    /// The `package` header of every source file that declares one.
+    pub packages: Vec<PackageDecl>,
 }
 
 impl SchemaDoc {
@@ -166,8 +168,19 @@ pub struct Instance {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImportDecl {
     pub target: String,
+    /// Byte span of the target as written, including the wildcard dot.
+    pub target_span: Span,
     pub alias: Option<String>,
     pub wildcard: bool,
+    pub source_location: SourceLocation,
+}
+
+/// The optional `package` header of one source file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PackageDecl {
+    pub name: String,
+    /// Byte span of the package name as written in the source.
+    pub span: Span,
     pub source_location: SourceLocation,
 }
 

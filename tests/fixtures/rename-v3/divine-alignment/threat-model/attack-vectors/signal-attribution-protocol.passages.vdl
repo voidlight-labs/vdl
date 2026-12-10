@@ -1,0 +1,6 @@
+package soul.alignment.threat-model.attack-vectors
+
+artifact provenance-ledger {
+    field "title" "Provenance ledger"
+    field "note" """Ledger passage."""
+}

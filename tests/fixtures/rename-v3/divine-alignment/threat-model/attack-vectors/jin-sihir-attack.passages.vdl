@@ -1,0 +1,6 @@
+package soul.alignment.threat-model.attack-vectors
+
+artifact binding-contract {
+    field "title" "Binding contract"
+    field "note" """Contract passage."""
+}

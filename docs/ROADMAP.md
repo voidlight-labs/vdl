@@ -22,6 +22,34 @@ script.
 
 ## Done
 
+### Chain-closure rename (`vdl rename` v3)
+
+**Status:** done
+**Recorded:** 2026-12-06
+**Date:** 2026-12-06
+
+One `vdl rename <old> <new>` maps `<old>` and every entity ID under it
+(prefix match at dot boundaries) in one validated plan: declarations (the
+head only; descendants keep their spelling and follow the rewritten package
+headers — a descendant declared with a quoted or dotted full ID would keep
+the old ID no matter what is rewritten, so that rename is refused),
+reference values (spelling-preserving; bare references whose local
+name does not change are left untouched and verified against the simulated
+model), braced-body includes, `package` headers of descendant files,
+`import` targets (wildcard and explicit; aliases and alias references stay
+untouched), and every file or folder move through one central path map
+(whole-tree folder scan with discovery-equal visibility, shallow-first
+apply). Every edit is spliced in memory, lexed, and parsed before the first
+write, so a rewritten source the parser rejects refuses the rename. If a
+move fails partway through, the error lists the moves that already happened,
+the failed one, and the ones not attempted; there is no automatic rollback.
+Dry run prints the ID mapping table and per-category edit totals; after
+`--write` the destinations are audited before the reload, and the reloaded
+project must keep its entity count, its new head ID, no old IDs, and
+folders still carrying the old local name are reported. The parser retains
+byte spans for package headers (`SchemaDoc.packages`) and import targets
+(`ImportDecl.target_span`).
+
 ### Structured JSON export (`vdl export`)
 
 **Status:** done
