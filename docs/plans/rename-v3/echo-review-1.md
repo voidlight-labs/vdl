@@ -162,3 +162,63 @@ bisa dikompilasi atau dijalankan di mesin Windows ini tanpa lingkungan Linux,
 dan tidak ada lingkungan Linux yang bisa dipakai. Bukti menunggu CI ubuntu.
 
 Shortcut ledger: tidak ada di delta CI-1.
+
+## Review PATH-1 (2026-12-09)
+
+Teks review di bawah ditulis controller menyalin response echo fresh
+(independen, bukan instans cadence). Delta: relatifkan path absolut mesin
+owner di dokumen branch ini. Brief: `brief-cadence-path-cleanup.md`.
+
+| Severity | Lokasi | Bukti |
+|---|---|---|
+| Important | `docs/plans/crates-phase2/report-cadence-amend1.md:815-820` | Blok repro mengganti perintah pindah direktori dengan `cd <repo compiler>`. `bash -n` menolaknya: `<` dan `>` dibaca sebagai operator redireksi. Blok yang diperkenalkan sebagai perintah verifikasi jadi tidak bisa disalin dan dijalankan. |
+| Important | `docs/plans/crates-phase2/brief-cadence-amend1.md:60-63`, `docs/plans/crates-phase2/brief-cadence-crates-phase2.md:25-30`, `docs/plans/rename-v3/brief-cadence-rename-v3.md:28-35` | Sepuluh referensi file atau direktori masih mencampur `/` dan `\`, misalnya `src/validator\schema.rs`. Ini bukan path portabel di POSIX dan bertentangan dengan klaim laporan bahwa path relatif compiler memakai slash maju. |
+| Minor | `docs/plans/rename-v3/brief-echo-rename-v3.md:1-3`, `docs/plans/rename-v3/report-cadence.md:4-5` | Frasa `repo compiler` terbelah di dua baris. Markdown biasa tetap merendernya sebagai satu frasa, tapi teks mentahnya canggung, terutama karena `compiler` berdiri sendiri tepat sebelum field `SHA`. |
+| Minor | `docs/plans/rename-v3/brief-cadence-path-cleanup.md:8,21-28`, `docs/plans/rename-v3/report-cadence.md:492` | Brief yang dirujuk laporan masih untracked dan berisi contoh path mesin asli. Brief ini bukan bagian dari delta tracked, jadi tidak membatalkan hasil grep branch. Jangan ikut men-stage brief ini dalam bentuk sekarang. |
+
+Grep independen atas 20 Markdown dalam diff branch tidak menemukan sisa
+path mesin owner di working tree. Scan terpisah atas 35 Markdown tracked
+menemukan path lama hanya di `docs/plans/rename-v2-echo-review-1.md`
+(baris 22, 53, 79, 99, 119), yang memang dikecualikan dan tidak berubah.
+Hit nama di `README.md:154` adalah atribusi, bukan path. Laporan aktual
+mengelompokkan pengecualian dalam tiga butir, bukan tujuh bullet: `$TEMP`
+tidak mengikat ke mesin owner, meski butuh variabel yang sudah diset;
+`/tmp/` yang tersisa adalah scratch POSIX generik; `AGENTS.md` repo tidak
+punya hit path mesin.
+
+Hitungan 144 baris sebelum, 0 sesudah terkonfirmasi. Perbandingan setelah
+normalisasi path tidak menemukan kata, angka, putusan, kutipan non-path,
+atau urutan yang berubah. Tabel report amandemen tetap punya 185 baris
+tabel, dengan posisi dan jumlah pemisah yang sama. Delta tracked hanya
+menyentuh 12 Markdown dalam scope; `src/`, `tests/`, dan `Cargo.*` tidak
+berubah. `cargo test` tidak dijalankan.
+
+Status laporan cadence: DONE (sebagaimana tertulis di laporan).
+
+Gate verdict: FAIL. Ditindaklanjuti lewat Delta PATH-2.
+
+## Re-review PATH-2 (2026-12-09)
+
+Teks review di bawah ditulis controller menyalin response echo fresh
+(independen, bukan instans cadence dan bukan reviewer PATH-1).
+
+| Severity | Lokasi | Bukti |
+|---|---|---|
+| Important, tertutup | `docs/plans/crates-phase2/report-cadence-amend1.md:815-825` | `cd <repo compiler>` sudah diganti komentar yang menyuruh pembaca mulai dari akar repo. Blok "Perintah persis" diekstrak dan dijalankan `bash -n`: exit 0. Perintah repro-nya sendiri tidak dijalankan. |
+| Important, tertutup | `docs/plans/crates-phase2/brief-cadence-amend1.md:59-62`, `docs/plans/crates-phase2/brief-cadence-crates-phase2.md:23-28`, `docs/plans/rename-v3/brief-cadence-rename-v3.md:28-35` | Semua 12 referensi yang disebut di PATH-2, termasuk `src/validator/schema.rs`, `src/export/`, dan `tests/fixtures/rename-v2/`, sekarang pakai slash maju. |
+| Minor, tertutup | `docs/plans/rename-v3/brief-echo-rename-v3.md:1-2`, `docs/plans/rename-v3/report-cadence.md:4-5` | `repo compiler` sudah utuh di satu baris di kedua lokasi. Scan teks mentah tidak menemukan frasa itu terbelah lagi. |
+| Minor, tertutup | `docs/plans/rename-v3/brief-cadence-path-cleanup.md:7-8,19-31,40-42` | Brief masih untracked, tapi alasan, pemetaan, dan catatan vault sudah tidak memuat path mesin owner. Menulis ulang daftar "Cari sendiri" sebagai deskripsi pola wajar untuk menutup kebocoran di brief. Konsekuensinya pembaca perlu merakit pola grep sendiri. |
+| Minor | `docs/plans/rename-v3/report-cadence.md:228,329-335,563-567` | Kutipan panic jujur: diff menunjukkan hanya separator yang berubah, dan PATH-2 mengakuinya. Bisa diterima sebagai cuplikan yang dinormalisasi, tapi reviewer lebih pilih output asli karena path-nya sudah relatif dan bloknya disajikan sebagai bukti. Kalau tetap dinormalisasi, beri label di dekat kutipan. Klaim bahwa sisa backslash hanya escape dan regex juga terlalu luas: cuplikan lama di baris 228 masih memakai separator Windows setelah elipsis. |
+| Minor | `docs/plans/rename-v3/report-cadence.md:593-596` | Hitungan yang benar 21 Markdown: 20 dari diff branch, ditambah 1 brief untracked. Grep independen atas semua 21 file tetap 0 untuk seluruh pola. |
+
+Dibanding `9672a7d`, tidak ditemukan perubahan tak terjelaskan pada kata,
+angka, putusan, atau kutipan non-path, maupun baris rusak atau placeholder
+sudut baru di blok shell. `git diff --check` lulus. Delta working tree hanya
+menyentuh 13 Markdown tracked dan satu brief untracked; `src/`, `tests/`,
+dan `Cargo.*` tidak berubah. `cargo test` tidak dijalankan.
+
+Status laporan cadence: DONE.
+
+Gate verdict: PASS (dua Minor terbuka, keduanya di laporan implementer:
+kutipan output yang dinormalisasi belum beri label, dan satu kalimat klaim
+sisa backslash terlalu luas).

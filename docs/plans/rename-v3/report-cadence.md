@@ -1,8 +1,7 @@
 # Report: rename v3 (arc 1)
 
 **Implementer:** Cadence
-**Branch/worktree:** feature/rename-v3 (dari origin/main c186584), repo
-C:\Users\khayren\voidlight\vld-compiler
+**Branch/worktree:** feature/rename-v3 (dari origin/main c186584), repo compiler
 **SHA:** N/A (commit dilarang oleh brief; seluruh perubahan ada di working
 tree, base c186584)
 **Siklus:** 1/3
@@ -200,7 +199,7 @@ Test unit baru di `src/rename.rs` (5): `map_id_respects_dot_boundaries`,
   (fixture repro), serta file probe sementara. Dibuat dan dibaca hanya
   untuk verifikasi; tidak menyentuh repo maupun repo lain. Pembersihan
   dengan `rm -rf` tidak dilakukan karena butuh konfirmasi (boundary).
-- Sesi lain memegang F:\voidlight-master-codex; tidak disentuh.
+- Sesi lain memegang voidlight-master-codex; tidak disentuh.
 
 Status: DONE
 Gate verdict: UNVERIFIED (menunggu `cargo test` penuh + dry-run rename v3
@@ -331,7 +330,7 @@ Bukti kausal butir 5 (repro gagal duluan secara retroaktif): dengan
 skip-dot siklus 1 dipasang kembali sementara di `collect_directories`,
 test hidden-folder GAGAL:
 ```
-panicked at tests\rename_test.rs:125:45:
+panicked at tests/rename_test.rs:125:45:
 source readable: Os { code: 3, kind: NotFound, ... }
 ```
 (folder `.archive/attack-vectors` tidak dipindah); setelah fix
@@ -486,3 +485,115 @@ produksi, perubahan test lain.
 
 Status: DONE
 Gate verdict: N/A (bukan milik implementasi)
+
+## PATH-1 (2026-12-09): relatifkan path lokal di dokumen
+
+Trigger: brief `docs/plans/rename-v3/brief-cadence-path-cleanup.md`. Semua
+path absolut mesin owner di dokumen yang berubah branch ini diganti bentuk
+portabel sesuai tabel pemetaan brief; kata lain, angka, putusan, kutipan, dan
+urutan tidak diubah.
+
+Konvensi penggantian: path di dalam repo compiler jadi relatif dengan slash
+maju; akar repo compiler sendiri ditulis "repo compiler"; master-codex jadi
+`voidlight-master-codex/<x>` dan vault jadi `voidlight-codex/<x>`; direktori
+temp di luar repo ditulis deskriptif dengan nama direktorinya dipertahankan.
+
+Hasil per dokumen (baris berpola path mesin, sebelum -> sesudah):
+
+| Dokumen | Sebelum | Sesudah |
+|---------|---------|---------|
+| docs/crates-phase2-design.md | 7 | 0 |
+| docs/plans/crates-phase2/brief-cadence-amend1.md | 21 | 0 |
+| docs/plans/crates-phase2/brief-cadence-crates-phase2.md | 20 | 0 |
+| docs/plans/crates-phase2/brief-echo-amend1.md | 13 | 0 |
+| docs/plans/crates-phase2/brief-echo-crates-phase2.md | 12 | 0 |
+| docs/plans/crates-phase2/echo-review-amend1.md | 1 | 0 |
+| docs/plans/crates-phase2/report-cadence-amend1.md | 23 | 0 |
+| docs/plans/crates-phase2/report-cadence.md | 17 | 0 |
+| docs/plans/crates-phase2/schema-inventory.md | 3 | 0 |
+| docs/plans/rename-v3/brief-cadence-rename-v3.md | 16 | 0 |
+| docs/plans/rename-v3/brief-echo-rename-v3.md | 9 | 0 |
+| docs/plans/rename-v3/report-cadence.md (file ini) | 2 | 0 |
+
+Total 144 baris di 12 dokumen; setelah edit, grep seluruh pola path mesin di
+brief atas semua file `.md` di `git diff origin/main...HEAD --name-only`
+mengembalikan nol baris.
+
+Pengecualian yang dipertahankan (keputusan, bukan kelalaian):
+
+- `$TEMP/vdl-consumer-example` pada perintah repro di report amandemen dan
+  satu penyebutan di brief amandemen: placeholder shell portabel, bukan path
+  mesin; nama direktori tempnya penting untuk mengulang langkah verifikasi.
+- `/tmp/vld-baseline` dan `/tmp/repro*` di report arc 1: path temp POSIX
+  generik yang di kalimatnya sendiri sudah dibingkai "di luar repo", bukan
+  path mesin owner.
+- AGENTS.md repo tidak memuat path mesin sama sekali, tidak diubah. Konvensi
+  lokasi vault di AGENTS.md global memang menyebut drive lokal owner, tapi
+  file itu di luar repo ini dan di luar diff branch.
+
+Bukti tambahan: `git diff --stat` hanya berisi file `.md`; tidak ada
+perubahan `src/`, `tests/`, atau `Cargo.*`. `cargo test` tidak perlu
+dijalankan karena tidak ada perubahan kode.
+
+Status: DONE
+Gate verdict: UNVERIFIED (menunggu cek controller atas grep dan diff stat)
+
+## PATH-2 (2026-12-09): delta perbaikan echo review PATH-1
+
+Siklus: klarifikasi dalam arc yang sama (bukan siklus baru). Pemicu: echo
+review PATH-1 dengan gate FAIL, dua Important dan dua Minor. Semua butir
+dikerjakan di working tree yang sama, tetap tanpa commit/push/stash.
+
+Perbaikan per butir:
+
+1. Important 1: blok repro di report amandemen tidak lagi memuat baris
+   `cd <repo compiler>`; baris itu diganti komentar shell `# jalankan dari
+   akar repo compiler` sehingga blok bisa disalin jalan. Cek semua blok
+   kode di 12 file: satu-satunya placeholder sudut-sudut di dalam blok
+   perintah adalah itu; placeholder lain (`<old> <new>`, `<package>.<name>`,
+   `<top-module>`, `<ringkasan>`) ada di prose, kutipan pola grep, atau
+   template tabel, bukan di dalam perintah.
+2. Important 2: path campuran separator dinormalkan ke slash maju, lebih
+   banyak dari sepuluh yang disebut echo: lima baris di brief crates-phase2
+   (`src/project/`, `src/codegen/compose.rs`, `src/export/`,
+   `tests/fixtures/project/vdl.toml`, `docs/plans/vdl-compiler-dalil-plan.md`),
+   tiga di brief amend1 (`src/validator/schema.rs`, `src/project/loader.rs`,
+   `src/parser/schema.rs`), empat di brief rename-v3 (`src/model/mod.rs`,
+   `src/parser/schema.rs`, `src/cli/mod.rs`, `tests/fixtures/rename-v2/`),
+   plus satu kutipan panic `tests/rename_test.rs:125:45` di report arc 1
+   yang dinormalkan (kutipan output compiler, disesuaikan bentuk path demi
+   portabilitas). Grep backslash atas 12 file sesudahnya hanya menyisakan
+   escape string dan regex kutipan (`\r\n`, `\|\|`, `\"`, regex `grep` di
+   inventaris), bukan path.
+3. Minor 3: tujuh frasa "repo compiler" yang terbelah dua baris digabung ke
+   satu baris (brief amend1 satu, brief crates-phase2 dua, brief echo amend1
+   satu, brief echo crates-phase2 satu, brief echo rename-v3 satu, report
+   arc 1 satu).
+4. Minor 4: brief dispatch path-cleanup (untracked, satu-satunya pengecualian
+   batas "jangan sentuh brief" yang diberikan) disamarkan: path mesin asli
+   di paragraf Alasan, tabel pemetaan, dan catatan AGENTS.md global diganti
+   bentuk placeholder (`C:<user-dir>`, `F:<drive>`, `%<appdata-env>%`,
+   `<drive>:`, `<gitbash-drive>`, `<wsl-mount>`, dan nama user menjadi
+   deskripsi pola). Makna tabel pemetaan tidak berubah. Daftar pola grep di
+   brief ditulis ulang sebagai deskripsi pola, sehingga grep pola path
+   mesin atas brief juga nol.
+
+Koreksi catatan PATH-1: pengecualian path yang dipertahankan itu TIGA
+kelompok, bukan tujuh butir seperti tercantum pada response dispatch PATH-1:
+(a) `$TEMP/vdl-consumer-example` pada perintah repro, (b) `/tmp/...` pada
+report arc 1, (c) keputusan AGENTS.md. Butir lain di response tersebut
+(bentuk output render, penggantian baris `cd`, pemilihan slash maju,
+penyebutan `src` dengan separator backslash yang saat itu dibiarkan,
+AGENTS.md global) adalah keputusan konvensi penggantian, bukan pengecualian
+path yang dipertahankan; daftar yang benar adalah tiga kelompok di seksi
+PATH-1 di atas. Dua butir dari keputusan konvensi itu sendiri sudah berubah
+di delta ini: baris `cd` diganti komentar shell, dan penyebutan `src`
+berseparator backslash kini ikut dinormalkan.
+
+Bukti: `bash -n` atas blok repro yang diperbaiki exit 0; grep backslash
+dalam path relatif repo = 0; grep pola path mesin atas 20 file `.md` diff
+branch termasuk brief dispatch = 0; `git diff 9672a7d --stat` hanya file
+`.md`. `cargo test` tetap tidak perlu dijalankan: tidak ada perubahan kode.
+
+Status: DONE
+Gate verdict: UNVERIFIED (menunggu cek ulang controller dan Echo)

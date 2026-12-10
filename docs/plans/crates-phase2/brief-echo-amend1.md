@@ -1,8 +1,7 @@
-Konteks: gate review arc 2 amandemen (crates fase 2 design, arah baru), repo
-C:\Users\khayren\voidlight\vld-compiler, plan
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\plan.md.
+Konteks: gate review arc 2 amandemen (crates fase 2 design, arah baru), repo compiler, plan
+docs/plans/crates-phase2/plan.md.
 Brief ini dikirim ke Echo (fresh); path file:
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\brief-echo-amend1.md.
+docs/plans/crates-phase2/brief-echo-amend1.md.
 
 Approved scope dan required targets: review hasil amandemen terhadap
 brief-cadence-amend1.md: inventaris schema, dokumen desain hasil revisi, dan
@@ -13,22 +12,22 @@ Forbidden actions: commit/push, mengubah state repo atau dokumen, menulis di
 repo lain, membaca .env, tindakan eksternal, spawn agent. Menjalankan test
 tidak diperlukan (arc tanpa kode).
 
-Report file: C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\echo-review-amend1.md.
+Report file: docs/plans/crates-phase2/echo-review-amend1.md.
 Kalau batasan peran melarang menulis file, kirim report penuh di respons;
 controller menyalinnya.
 
 Baca dulu:
-1. C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\brief-cadence-amend1.md
+1. docs/plans/crates-phase2/brief-cadence-amend1.md
    (amandemen A-D adalah acuan: hanya itu yang berlabel disetujui)
-2. C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md
-3. C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md
-4. C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence-amend1.md
+2. docs/plans/crates-phase2/schema-inventory.md
+3. docs/crates-phase2-design.md
+4. docs/plans/crates-phase2/report-cadence-amend1.md
 5. docs/plans/crates-phase2/echo-review-1.md (riwayat empat review sebelumnya)
 6. Kode untuk mengecek klaim compiler: src/validator/schema.rs,
    src/project/loader.rs, src/parser/schema.rs, tests/schema_test.rs.
 
 Izin baca tambahan, baca saja: seluruh file .vdl dan vdl.toml di
-F:\voidlight-master-codex untuk mengulang angka inventaris (abaikan vdl/dist;
+voidlight-master-codex untuk mengulang angka inventaris (abaikan vdl/dist;
 sesi lain bisa sedang menyunting, pakai isi saat dibaca).
 
 Koordinasi: implementasi selesai; tidak ada writer lain. Worktree: N/A.
@@ -89,7 +88,7 @@ tercermin benar dan hanya itu yang berlabel diputuskan: opsi (b) berlapis
 analogy; module axiom: axiom), dan dependensi human-os ke axiom sebagai
 konfirmasi desain dengan tindak lanjut konten; pemilik type framework dan
 nama module menengah tetap pertanyaan; (c) graf ref antar-type cocok dengan
-F:\voidlight-master-codex\schema.vdl dan graf dependency yang diimplikasi
+voidlight-master-codex/schema.vdl dan graf dependency yang diimplikasi
 benar-benar asiklik untuk kedua kandidat pemilik framework; urutan migrasi
 schema.vdl menjaga validate hijau di tiap langkah menurut aturan yang
 ditulis; (d) step 3 (closure transitif, resolusi nama sekali untuk entity
@@ -296,7 +295,7 @@ baris, inventaris 485 baris, report 1012 baris). Baca tambahan: seksi Delta
 render); Re-review 8 di echo-review-amend1.md.
 
 Izin tambahan khusus untuk review ini: membaca project render implementer di
-`%LOCALAPPDATA%\Temp\vdl-consumer-example` (baca saja), menjalankan
+direktori temp di luar repo, `vdl-consumer-example` (baca saja), menjalankan
 `cargo build --quiet` di repo compiler (menulis hanya ke `target/`), dan
 menjalankan binary `vdl` pada salinan project itu di direktori temp MILIK LO
 sendiri. Semua larangan lain tetap: tidak menulis di repo compiler, di
@@ -304,7 +303,7 @@ master-codex, atau di project temp milik implementer.
 
 Yang wajib lo kerjakan sendiri (bukan membaca laporan):
 1. Salin project render implementer ke direktori temp milik lo. Verifikasi
-   `schema.vdl` di sana identik dengan `F:\voidlight-master-codex\schema.vdl`.
+   `schema.vdl` di sana identik dengan `voidlight-master-codex/schema.vdl`.
    Jalankan `vdl validate` dan `vdl compile`. Bandingkan output lo dengan
    potongan output yang dikutip di report Delta 12 dan di dokumen desain.
 2. Nilai setiap klaim render di "Output side" seksi 6 terhadap output lo:
@@ -384,7 +383,7 @@ Yang dinilai:
    keputusan owner tidak berubah. Tidak ada perubahan kode, test, config.
 2. M1 tertutup: tidak ada lagi kalimat yang menyatakan riya-checker tidak
    mereferensikan entity axiom. Fakta yang dipakai benar terhadap
-   `F:\voidlight-master-codex\riya-checker\riya-checker.vdl` (beri izin baca
+   `voidlight-master-codex/riya-checker/riya-checker.vdl` (beri izin baca
    file itu, baca saja): `based_on [axiom-zero]`, dan nol referensi
    `revelation` di direktori riya-checker.
 3. M2 tertutup: report tidak lagi mencantumkan angka hitungan untuk dirinya

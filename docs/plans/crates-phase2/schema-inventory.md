@@ -1,7 +1,7 @@
 # Schema inventory: master-codex (input for amendment A)
 
 Read-only inventory of type declarations and type usage in
-`F:\voidlight-master-codex`, read 2026-12-06. Purpose: the owner-approved
+`voidlight-master-codex`, read 2026-12-06. Purpose: the owner-approved
 amendment moves type ownership into per-module schema blocks (amendment A),
 so the design needs to know which types exist, who uses them, and where the
 hard splits are. Another session may be editing that repository's content;
@@ -159,7 +159,7 @@ the base owner, has none of them.
 V13 runs without instances: `check_type_declarations` rejects a `ref` or
 body compose target type that no loaded declaration provides, even when no
 entity supplies a value
-(`C:\Users\khayren\voidlight\vld-compiler\src\validator\schema.rs:225-240`,
+(`src/validator/schema.rs:225-240`,
 read 2026-12-06). With amendment A (a type is owned by the module that
 declares it in its schema block), schema declarations alone create hard
 dependency edges between type owners, independent of any entity reference.
@@ -433,7 +433,7 @@ only at the type level.
 
 ## Method (commands and reads, all read-only)
 
-Run from `F:\voidlight-master-codex` in Git Bash, 2026-12-06. `--exclude-dir=dist`
+Run from `voidlight-master-codex` in Git Bash, 2026-12-06. `--exclude-dir=dist`
 guards against `vdl/dist`; the find commands use `-not -path './vdl/*'`.
 
 1. File counts: `find . -name '*.vdl' -not -path './vdl/*' | wc -l` → 369;

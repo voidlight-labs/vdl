@@ -1,13 +1,12 @@
-Konteks: gate review arc 2 (crates fase 2, design decision record), repo
-C:\Users\khayren\voidlight\vld-compiler, plan
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\plan.md.
+Konteks: gate review arc 2 (crates fase 2, design decision record), repo compiler, plan
+docs/plans/crates-phase2/plan.md.
 Brief ini dikirim ke Echo; path file:
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\brief-echo-crates-phase2.md.
+docs/plans/crates-phase2/brief-echo-crates-phase2.md.
 
 Approved scope dan required targets: review hanya dokumen
-C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md terhadap
+docs/crates-phase2-design.md terhadap
 plan dan brief implementasi di
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\brief-cadence-crates-phase2.md.
+docs/plans/crates-phase2/brief-cadence-crates-phase2.md.
 Snapshot = working tree branch feature/rename-v3 di atas c186584 (belum ada
 commit). Perubahan Arc 1 (rename v3) di file lain bukan objek review ini.
 
@@ -15,21 +14,21 @@ Forbidden actions: commit/push, mengubah state repo atau dokumen, menyentuh
 repo lain dengan tulisan, membaca .env, tindakan eksternal, spawn agent.
 Menjalankan test tidak diperlukan; arc ini tidak mengubah kode.
 
-Report file: C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\echo-review-1.md.
+Report file: docs/plans/crates-phase2/echo-review-1.md.
 Kalau batasan peran melarang menulis file, kirim report penuh di respons;
 controller menyalinnya ke file itu.
 
 Baca dulu:
-1. C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\plan.md
-2. C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\brief-cadence-crates-phase2.md
-3. C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md
-4. C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence.md
+1. docs/plans/crates-phase2/plan.md
+2. docs/plans/crates-phase2/brief-cadence-crates-phase2.md
+3. docs/crates-phase2-design.md
+4. docs/plans/crates-phase2/report-cadence.md
 5. Kode dan dokumen yang dikutip dokumen desain sebagai fakta compiler, untuk
    mengecek kebenarannya: src/project/ (loader, manifest, build),
    src/codegen/compose.rs, src/export/, src/rename.rs, docs/schema-projects.md,
    docs/architecture.md, tests/fixtures/project/vdl.toml. Baca saja.
 6. Izin baca untuk mengecek klaim struktur konten, baca saja:
-   F:\voidlight-master-codex\vdl.toml dan daftar direktori serta satu-dua file
+   voidlight-master-codex/vdl.toml dan daftar direktori serta satu-dua file
    .vdl contoh per module (axiom/, divine-alignment/, human-os/, dalil/).
    Sesi lain sedang menyunting konten di repo itu; pakai isi saat dibaca.
    Domain lain di vault dan repo lain tidak diizinkan.
@@ -97,7 +96,7 @@ cara kerja resolve_short_name di src/model/mod.rs.
 Izin baca tambahan, baca saja: file .vdl di master-codex yang dikutip dokumen
 sebagai bukti (mis. axiom/axiom-zero/axiom-zero.vdl,
 axiom/axiom-zero/dua-kelas-wujud.vdl, dalil/quran/55/33.vdl) dan
-F:\voidlight-master-codex\.agents\skills\voidlight-vdl\SKILL.md.
+voidlight-master-codex/.agents/skills/voidlight-vdl/SKILL.md.
 
 Verifikasi controller yang sudah jalan: struktur dokumen punya opsi bernama di
 enam seksi termasuk sub-seksi baru; nol em dash; file Arc 1 tidak berubah.

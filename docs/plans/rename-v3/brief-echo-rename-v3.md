@@ -1,8 +1,7 @@
-Konteks: gate review arc 1 (rename v3), repo
-C:\Users\khayren\voidlight\vld-compiler, plan
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\rename-v3\plan.md.
+Konteks: gate review arc 1 (rename v3), repo compiler, plan
+docs/plans/rename-v3/plan.md.
 Brief ini dikirim ke Echo; path file:
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\rename-v3\brief-echo-rename-v3.md.
+docs/plans/rename-v3/brief-echo-rename-v3.md.
 
 Approved scope dan required targets: review hanya perubahan working tree di
 branch feature/rename-v3 (base c186584, belum ada commit) terhadap plan dan
@@ -10,20 +9,20 @@ brief implementasi di docs/plans/rename-v3/brief-cadence-rename-v3.md.
 Snapshot yang direview = working tree saat brief ini dikirim.
 
 Forbidden actions: commit/push, mengubah state repo atau kode, menyentuh repo
-lain (termasuk F:\voidlight-master-codex), membaca .env, tindakan eksternal,
+lain (termasuk voidlight-master-codex), membaca .env, tindakan eksternal,
 spawn agent. Satu-satunya penulisan yang diizinkan = file report di bawah.
 Menjalankan test dibolehkan hanya untuk memverifikasi klaim evidence
 implementer (`cargo test`), karena itu read-only terhadap source dan memakai
 target dir repo.
 
-Report file: C:\Users\khayren\voidlight\vld-compiler\docs\plans\rename-v3\echo-review-1.md
+Report file: docs/plans/rename-v3/echo-review-1.md
 (tulis report penuh ke situ; response text cukup status + gate verdict + path).
 
 Baca dulu:
-1. C:\Users\khayren\voidlight\vld-compiler\AGENTS.md (sudah ikut berubah, review juga)
-2. C:\Users\khayren\voidlight\vld-compiler\docs\plans\rename-v3\plan.md
-3. C:\Users\khayren\voidlight\vld-compiler\docs\plans\rename-v3\brief-cadence-rename-v3.md
-4. C:\Users\khayren\voidlight\vld-compiler\docs\plans\rename-v3\report-cadence.md
+1. AGENTS.md (sudah ikut berubah, review juga)
+2. docs/plans/rename-v3/plan.md
+3. docs/plans/rename-v3/brief-cadence-rename-v3.md
+4. docs/plans/rename-v3/report-cadence.md
 5. Output `git diff` di repo (file terubah: src/rename.rs, src/model/mod.rs,
    src/parser/schema.rs, src/project/loader.rs, src/cli/mod.rs,
    tests/rename_test.rs, docs/cli.md, docs/ROADMAP.md, AGENTS.md) dan file

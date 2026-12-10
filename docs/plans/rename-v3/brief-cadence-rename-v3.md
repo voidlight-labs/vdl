@@ -1,7 +1,7 @@
-Konteks: arc 1 (rename v3), repo C:\Users\khayren\voidlight\vld-compiler, plan
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\rename-v3\plan.md.
+Konteks: arc 1 (rename v3), repo compiler, plan
+docs/plans/rename-v3/plan.md.
 Brief ini dikirim ke Cadence; path file:
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\rename-v3\brief-cadence-rename-v3.md.
+docs/plans/rename-v3/brief-cadence-rename-v3.md.
 Siklus awal: 1/3.
 
 Approved scope dan required targets: implementasi rename v3 di
@@ -14,25 +14,25 @@ disetujui controller; jangan minta aktivasi ulang.
 
 Forbidden actions: commit, push, branch, atau operasi git yang mengubah state;
 dependency crate baru; file di luar scope di atas; perubahan perilaku di luar
-cmd_rename; menyentuh repo lain (termasuk F:\voidlight-master-codex, sedang
+cmd_rename; menyentuh repo lain (termasuk voidlight-master-codex, sedang
 dipegang sesi lain); membaca .env; spawn agent; reformat seluruh file
 (rustfmt hanya untuk file yang kamu sentuh, dan hanya pada baris yang kamu
 ubah kalau file itu sudah tidak lolos fmt di baseline).
 
 Baca dulu:
-1. C:\Users\khayren\voidlight\vld-compiler\AGENTS.md
-2. C:\Users\khayren\voidlight\vld-compiler\docs\plans\rename-v3\plan.md
-3. C:\Users\khayren\voidlight\vld-compiler\src\rename.rs (versi main, 969 baris)
-4. C:\Users\khayren\voidlight\vld-compiler\tests\rename_test.rs (17 test v2,
+1. AGENTS.md
+2. docs/plans/rename-v3/plan.md
+3. src/rename.rs (versi main, 969 baris)
+4. tests/rename_test.rs (17 test v2,
    semuanya harus tetap hijau)
-5. C:\Users\khayren\voidlight\vld-compiler\src\model\mod.rs (resolve_short_name,
+5. src/model/mod.rs (resolve_short_name,
    resolve_include_candidates, Instance, ImportDecl)
-6. C:\Users\khayren\voidlight\vld-compiler\src\parser\schema.rs (split_package,
+6. src/parser/schema.rs (split_package,
    ref_spans, baris sekitar 443-461 dan 511)
-7. C:\Users\khayren\voidlight\vld-compiler\src\cli\mod.rs (cmd_rename)
-8. C:\Users\khayren\voidlight\vld-compiler\src\fsutil.rs dan src/project/build.rs
+7. src/cli/mod.rs (cmd_rename)
+8. src/fsutil.rs dan src/project/build.rs
    (pola guarded write; jangan bikin implementasi identitas path kedua)
-9. C:\Users\khayren\voidlight\vld-compiler\tests\fixtures\rename-v2\ (bentuk
+9. tests/fixtures/rename-v2/ (bentuk
    fixture dan helper test yang sudah ada)
 
 Izin akses: hanya file di atas dan file di scope. Repo lain, vault, dan Brand
@@ -40,9 +40,9 @@ Kit tidak diizinkan. Bentuk layout master-codex yang perlu ditiru sudah
 ditulis di langkah 1, tidak perlu membuka repo itu.
 
 Koordinasi: tidak ada writer lain di repo ini. Sesi lain memegang
-F:\voidlight-master-codex (konversi includes ke bare name); itu bukan urusan
+voidlight-master-codex (konversi includes ke bare name); itu bukan urusan
 arc ini dan tidak boleh disentuh. Worktree:
-C:\Users\khayren\voidlight\vld-compiler, branch feature/rename-v3 (dari
+repo compiler, branch feature/rename-v3 (dari
 origin/main c186584), disiapkan controller sebelum dispatch.
 
 Reuse targets (rung sudah diputuskan, jangan naik ke dependency baru):
@@ -125,7 +125,7 @@ Langkah kerja (urut; satu langkah = satu hasil yang bisa dicek):
     v3), AGENTS.md (baris rename.rs dan src/rename di pohon, plus aturan
     "rename = prefix-closure" di Key Design Decisions). Acceptance: tidak ada
     klaim di dokumen yang tidak didukung test.
-12. Report: tulis C:\Users\khayren\voidlight\vld-compiler\docs\plans\rename-v3\report-cadence.md
+12. Report: tulis docs/plans/rename-v3/report-cadence.md
     berisi ringkasan perubahan, daftar test baru, hasil repro Gap B, dan bukti
     verifikasi.
 

@@ -1,46 +1,44 @@
-Konteks: arc 2 (crates fase 2, design decision record), repo
-C:\Users\khayren\voidlight\vld-compiler, plan
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\plan.md.
+Konteks: arc 2 (crates fase 2, design decision record), repo compiler, plan
+docs/plans/crates-phase2/plan.md.
 Brief ini dikirim ke Cadence; path file:
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\brief-cadence-crates-phase2.md.
+docs/plans/crates-phase2/brief-cadence-crates-phase2.md.
 Siklus awal: 1/3.
 
 Approved scope dan required targets: hanya satu dokumen baru,
-C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md, plus file
+docs/crates-phase2-design.md, plus file
 report di bawah. Isi = enam decision points menurut plan. Ini arc desain: tidak
 ada implementasi compiler. Scope ini disetujui controller setelah persetujuan
 owner; jangan minta aktivasi ulang.
 
-Forbidden actions: mengubah kode, test, config, atau dokumen lain di repo
-compiler; commit, push, atau operasi git yang mengubah state; menyentuh repo
+Forbidden actions: mengubah kode, test, config, atau dokumen lain di repo compiler; commit, push, atau operasi git yang mengubah state; menyentuh repo
 lain dengan tulisan (master-codex dan vault = baca saja); membaca .env; spawn
 agent; menetapkan keputusan seolah itu sudah diputuskan owner.
 
 Baca dulu (referensi minimum; path lengkap):
-1. C:\Users\khayren\voidlight\vld-compiler\AGENTS.md
-2. C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\plan.md
-3. C:\Users\khayren\voidlight\vld-compiler\docs\architecture.md (gaya bahasa dan
+1. AGENTS.md
+2. docs/plans/crates-phase2/plan.md
+3. docs/architecture.md (gaya bahasa dan
    struktur yang diikuti)
-4. C:\Users\khayren\voidlight\vld-compiler\docs\schema-projects.md
-5. C:\Users\khayren\voidlight\vld-compiler\src\project\ (loader, manifest
+4. docs/schema-projects.md
+5. src/project/ (loader, manifest
    vdl.toml dan normalisasinya, build plan)
-6. C:\Users\khayren\voidlight\vld-compiler\src\codegen\compose.rs dan
-   src\export\ (apa yang dilihat konsumen)
-7. C:\Users\khayren\voidlight\vld-compiler\tests\fixtures\project\vdl.toml
-8. C:\Users\khayren\voidlight\vld-compiler\docs\plans\vdl-compiler-dalil-plan.md
+6. src/codegen/compose.rs dan
+   src/export/ (apa yang dilihat konsumen)
+7. tests/fixtures/project/vdl.toml
+8. docs/plans/vdl-compiler-dalil-plan.md
    (rencana module dalil yang sudah ada)
 
 Izin akses baca (ditulis eksplisit; hanya membaca):
-- C:\Users\khayren\voidlight\vld-compiler\src\rename.rs (prefix-closure rename,
+- src/rename.rs (prefix-closure rename,
   relevan untuk definisi breaking).
 - Vault, dua file saja:
-  F:\voidlight-codex\labs\projects\vdl\memory\crates-modules-phase2.md dan
-  F:\voidlight-codex\labs\projects\vdl\memory\module-standard.md
+  voidlight-codex/labs/projects/vdl/memory/crates-modules-phase2.md dan
+  voidlight-codex/labs/projects/vdl/memory/module-standard.md
 - Struktur konten master-codex, baca saja:
-  F:\voidlight-master-codex\vdl.toml, daftar direktori top-level dan dua level
+  voidlight-master-codex/vdl.toml, daftar direktori top-level dan dua level
   di bawahnya, satu atau dua file .vdl contoh per module (mis. axiom/,
   divine-alignment/, human-os/, dalil/), dan
-  F:\voidlight-master-codex\.agents\skills\voidlight-vdl\SKILL.md. Sesi lain
+  voidlight-master-codex/.agents/skills/voidlight-vdl/SKILL.md. Sesi lain
   sedang menyunting file konten di repo itu; kalau ada perubahan yang sedang
   berjalan, abaikan dan pakai isi saat dibaca. Domain lain di vault tidak
   diizinkan.
@@ -49,7 +47,7 @@ Koordinasi: repo compiler berada di branch feature/rename-v3 dengan perubahan
 Arc 1 yang belum di-commit (src/rename.rs, src/cli/mod.rs, src/model/mod.rs,
 src/parser/schema.rs, src/project/loader.rs, tests/rename_test.rs, docs/cli.md,
 docs/ROADMAP.md, AGENTS.md). Semua file itu milik arc 1: baca saja, jangan
-sentuh. Worktree: C:\Users\khayren\voidlight\vld-compiler, kerja serial.
+sentuh. Worktree: repo compiler, kerja serial.
 
 Reuse targets: tidak ada kode. Rung solusi = dokumen mengikuti struktur
 docs/architecture.md (prose pendek, heading per topik, tabel untuk fakta padat).
@@ -90,7 +88,7 @@ Langkah kerja:
 7. Baca ulang dokumen: setiap seksi punya minimal dua opsi; tidak ada opsi
    tunggal; tidak ada keputusan yang ditulis sebagai sudah final. Acceptance:
    daftar periksa ini dicatat di report.
-8. Tulis report: C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence.md
+8. Tulis report: docs/plans/crates-phase2/report-cadence.md
    (fakta yang dipakai, file yang dibaca, bagian yang tidak yakin).
 
 Verifikasi:
@@ -123,7 +121,7 @@ Berlaku di atas seksi sebelumnya; yang tidak disebut tetap sama.
 Temuan: docs/plans/crates-phase2/echo-review-1.md.
 
 Ratifikasi controller: membaca
-F:\voidlight-master-codex\.agents\skills\voidlight-vdl\SKILL.md sudah di izin
+voidlight-master-codex/.agents/skills/voidlight-vdl/SKILL.md sudah di izin
 lo sejak awal. Tambahan izin baca untuk siklus ini: file .vdl yang jadi
 referensi tipe di contoh lo (satu file per kasus), tetap baca saja.
 

@@ -357,7 +357,7 @@ Salinan baru tanpa `dist`; `schema.vdl` identik dengan master-codex
 (SHA-256 `49071609f17e941285115a55a166211b821f9a0f8fdc6bc728a852bd45c72080`);
 build, validate, compile exit 0. Kedua output cocok byte-for-byte dengan file
 implementer dan baris per baris dengan kutipan Delta 12. Direktori reviewer:
-`%LOCALAPPDATA%\Temp\echo-consumer.DULemuoW`.
+direktori temp di luar repo, `echo-consumer.DULemuoW`.
 
 ### Status temuan Re-review 8
 

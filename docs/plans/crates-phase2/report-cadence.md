@@ -10,7 +10,7 @@ UNVERIFIED. Tidak ada concern lain.
 
 | SHA | perubahan | file | test/evidence |
 |-----|-----------|------|---------------|
-| N/A (commit dilarang oleh brief) | Dokumen desain baru: enam decision point, opsi + trade-off dua arah + rekomendasi 3-tier + pertanyaan owner, fakta compiler dengan path sumber, contoh konkrit consumer, daftar keputusan + dampak arc berikutnya. Status proposal, bukan keputusan. | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (baru, 509 baris); C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence.md (baru, file ini) | Self-check langkah 7 di bawah; `git status --porcelain` menunjukkan file modified hanya milik Arc 1 (tidak disentuh), untracked baru dari arc ini hanya 2 file di atas; docs/plans/crates-phase2/ sudah berisi plan.md + brief sebelum arc (direktori untracked bawaan controller) |
+| N/A (commit dilarang oleh brief) | Dokumen desain baru: enam decision point, opsi + trade-off dua arah + rekomendasi 3-tier + pertanyaan owner, fakta compiler dengan path sumber, contoh konkrit consumer, daftar keputusan + dampak arc berikutnya. Status proposal, bukan keputusan. | docs/crates-phase2-design.md (baru, 509 baris); docs/plans/crates-phase2/report-cadence.md (baru, file ini) | Self-check langkah 7 di bawah; `git status --porcelain` menunjukkan file modified hanya milik Arc 1 (tidak disentuh), untracked baru dari arc ini hanya 2 file di atas; docs/plans/crates-phase2/ sudah berisi plan.md + brief sebelum arc (direktori untracked bawaan controller) |
 
 Branch/worktree: feature/rename-v3 (kerja serial di worktree yang sama;
 Arc 1 read-only, tidak disentuh)
@@ -38,10 +38,10 @@ Mapping module ke package (dilihat langsung, tabel di dokumen seksi 2):
 
 | Module dir | Package header | Bukti path |
 |-----------|----------------|------------|
-| axiom/ | `soul` | F:\voidlight-master-codex\axiom\axiom-zero\axiom-zero.vdl |
-| divine-alignment/ | `soul.alignment.foundation` | F:\voidlight-master-codex\divine-alignment\foundation\core-philosophy\core-philosophy.vdl |
-| human-os/ | `soul.human-os` | F:\voidlight-master-codex\human-os\kernel\kernel.vdl |
-| dalil/ | `soul.revelation.quran.2` | F:\voidlight-master-codex\dalil\quran\2\102.vdl |
+| axiom/ | `soul` | voidlight-master-codex/axiom/axiom-zero/axiom-zero.vdl |
+| divine-alignment/ | `soul.alignment.foundation` | voidlight-master-codex/divine-alignment/foundation/core-philosophy/core-philosophy.vdl |
+| human-os/ | `soul.human-os` | voidlight-master-codex/human-os/kernel/kernel.vdl |
+| dalil/ | `soul.revelation.quran.2` | voidlight-master-codex/dalil/quran/2/102.vdl |
 
 Input vault: crates-modules-phase2.md (keputusan 2026-11-27, crate-like) dan
 module-standard.md (standard 2026-11-29) dipakai sebagai decided inputs,
@@ -69,17 +69,17 @@ Repo compiler:
 13. src/validator/schema.rs (grep targeted: collect_schema_errors, V2)
 
 Vault (dua file saja, sesuai izin):
-- F:\voidlight-codex\labs\projects\vdl\memory\crates-modules-phase2.md
-- F:\voidlight-codex\labs\projects\vdl\memory\module-standard.md
+- voidlight-codex/labs/projects/vdl/memory/crates-modules-phase2.md
+- voidlight-codex/labs/projects/vdl/memory/module-standard.md
 
 Master-codex (baca saja, sesuai izin):
-- F:\voidlight-master-codex\vdl.toml
+- voidlight-master-codex/vdl.toml
 - Struktur direktori top-level + dua level (axiom/, dalil/, divine-alignment/,
   human-os/, riya-checker/, universal-inversion/, tools/, docs/, vdl/)
 - Contoh file per module: axiom/axiom-zero/axiom-zero.vdl;
   divine-alignment/foundation/core-philosophy/core-philosophy.vdl;
   human-os/kernel/kernel.vdl; dalil/quran/2/102.vdl
-- F:\voidlight-master-codex\.agents\skills\voidlight-vdl\SKILL.md
+- voidlight-master-codex/.agents/skills/voidlight-vdl/SKILL.md
 
 Tidak dibaca: .env, repo lain di luar izin, domain vault lain, dua file dalil
 yang salah tebak pathnya (255.vdl tidak ada; pakai 102.vdl yang ada).
@@ -148,7 +148,7 @@ UNVERIFIED. Tidak ada concern lain.
 
 | SHA | perubahan | file | test/evidence |
 |-----|-----------|------|---------------|
-| N/A (commit dilarang oleh brief) | Batch perbaikan temuan Echo 1: klaim cite output dikoreksi (I1), deferral nama lintas module + ownership schema gabungan di seksi 4 (I2, I3), alternatif namespace axiom tanpa rename (I4), dua opsi consumer + kasus lintas repo (I5), module dependency-only (I6), perbaikan contoh dan presisi fakta (M1-M7), caveat stale SKILL.md di tiap kutipan | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (700 baris, dari 526); C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence.md (file ini, + seksi siklus 2) | Self-check ulang di bawah; git status: file modified masih 9 milik Arc 1 (tidak disentuh), untracked baru tetap 2 file arc ini |
+| N/A (commit dilarang oleh brief) | Batch perbaikan temuan Echo 1: klaim cite output dikoreksi (I1), deferral nama lintas module + ownership schema gabungan di seksi 4 (I2, I3), alternatif namespace axiom tanpa rename (I4), dua opsi consumer + kasus lintas repo (I5), module dependency-only (I6), perbaikan contoh dan presisi fakta (M1-M7), caveat stale SKILL.md di tiap kutipan | docs/crates-phase2-design.md (700 baris, dari 526); docs/plans/crates-phase2/report-cadence.md (file ini, + seksi siklus 2) | Self-check ulang di bawah; git status: file modified masih 9 milik Arc 1 (tidak disentuh), untracked baru tetap 2 file arc ini |
 
 Branch/worktree: feature/rename-v3
 
@@ -181,9 +181,9 @@ Shortcut: tidak ada
 | `cite_links` berlaku "in `link` cite mode" | `src/project/manifest.rs` doc `MarkdownTarget` (baris 80-82), dibaca siklus 1 |
 | Kasus nol schema block vs several | `src/project/loader.rs` full, siklus 1 (missing-schema error + multi-block location list) |
 | Composition cycle = entity-level, error ada | `src/codegen/compose.rs` baris 187, 358 (grep siklus 1) |
-| `dua-kelas-wujud` bertipe `artifact`, package `soul.axiom-zero` | `F:\voidlight-master-codex\axiom\axiom-zero\dua-kelas-wujud.vdl` full, siklus 2 (izin delta: satu file per kasus referensi contoh) |
-| `dalil/quran/55/33.vdl`: `revelation 33`, package `soul.revelation.quran.55`, surah Ar-Rahman | `F:\voidlight-master-codex\dalil\quran\55\33.vdl` (15 baris pertama), siklus 2 (izin delta); folder `dalil/quran/55/` di-list dulu (26-27.vdl, 26.vdl, 33.vdl) |
-| `axiom-zero.vdl` deklarasi `axiom axiom-zero`, package `soul` | `F:\voidlight-master-codex\axiom\axiom-zero\axiom-zero.vdl`, siklus 1 (izin struktur awal) |
+| `dua-kelas-wujud` bertipe `artifact`, package `soul.axiom-zero` | `voidlight-master-codex/axiom/axiom-zero/dua-kelas-wujud.vdl` full, siklus 2 (izin delta: satu file per kasus referensi contoh) |
+| `dalil/quran/55/33.vdl`: `revelation 33`, package `soul.revelation.quran.55`, surah Ar-Rahman | `voidlight-master-codex/dalil/quran/55/33.vdl` (15 baris pertama), siklus 2 (izin delta); folder `dalil/quran/55/` di-list dulu (26-27.vdl, 26.vdl, 33.vdl) |
+| `axiom-zero.vdl` deklarasi `axiom axiom-zero`, package `soul` | `voidlight-master-codex/axiom/axiom-zero/axiom-zero.vdl`, siklus 1 (izin struktur awal) |
 
 Catatan menyimpang dari saran literal Echo di I4: Echo menawarkan
 `namespace = "soul.axiom"`. Dengan presisi dot-boundary (preseden
@@ -213,8 +213,8 @@ rendah, atau rename sweep = major). Keputusan tetap di owner.
 - docs/plans/crates-phase2/brief-cadence-crates-phase2.md (delta 1)
 - docs/plans/crates-phase2/echo-review-1.md (temuan lengkap)
 - src/codegen/compose.rs baris 585-629 (cite_target, I1)
-- F:\voidlight-master-codex\axiom\axiom-zero\dua-kelas-wujud.vdl (full)
-- F:\voidlight-master-codex\dalil\quran\55\ listing + 33.vdl (15 baris pertama)
+- voidlight-master-codex/axiom/axiom-zero/dua-kelas-wujud.vdl (full)
+- voidlight-master-codex/dalil/quran/55/ listing + 33.vdl (15 baris pertama)
 
 Catatan proses: brief tidak pernah gagal dibaca lewat Read di sesi ini
 (baik siklus 1 maupun 2); catatan Echo dicatat tanpa tindakan.
@@ -250,7 +250,7 @@ tidak ada siklus berikutnya tanpa exception 4/4.
 
 | SHA | perubahan | file | test/evidence |
 |-----|-----------|------|---------------|
-| N/A (commit dilarang oleh brief) | Batch perbaikan re-review 1: grammar requirement sebagai opsi + rekomendasi caret (N1), penanganan V8/V9 untuk ID deferred termasuk ref dotted (N2), error phase 1 untuk namespace module yang tidak ada (M8), koreksi hitungan direktori module bertarget (M9), pemisahan alasan dua alias (M10), dasar operasional dua baris tabel bump (M11), blok 3-tier dua rekomendasi sub-seksi (M12), "accepted de facto" jadi kutipan + usulan yang menunggu owner (M13) | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (778 baris, dari 703); C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence.md (file ini, + seksi siklus 3) | Self-check ulang di bawah; git status: file modified masih 9 milik Arc 1 (tidak disentuh), untracked baru tetap 2 file arc ini |
+| N/A (commit dilarang oleh brief) | Batch perbaikan re-review 1: grammar requirement sebagai opsi + rekomendasi caret (N1), penanganan V8/V9 untuk ID deferred termasuk ref dotted (N2), error phase 1 untuk namespace module yang tidak ada (M8), koreksi hitungan direktori module bertarget (M9), pemisahan alasan dua alias (M10), dasar operasional dua baris tabel bump (M11), blok 3-tier dua rekomendasi sub-seksi (M12), "accepted de facto" jadi kutipan + usulan yang menunggu owner (M13) | docs/crates-phase2-design.md (778 baris, dari 703); docs/plans/crates-phase2/report-cadence.md (file ini, + seksi siklus 3) | Self-check ulang di bawah; git status: file modified masih 9 milik Arc 1 (tidak disentuh), untracked baru tetap 2 file arc ini |
 
 Branch/worktree: feature/rename-v3
 
@@ -334,7 +334,7 @@ controller ke owner apa pun hasilnya.
 
 | SHA | perubahan | file | test/evidence |
 |-----|-----------|------|---------------|
-| N/A (commit dilarang oleh brief) | Satu target exception: mekanisme resolusi lintas module di seksi 4 dan 6 kini konsisten dengan validator dan aturan seleksi versi. K1 deferral mencakup V13 + compose-target untuk nama tipe milik module lain (step 2), dieksekusi ulang terhadap union schema (step 5), open question owner baru, contoh seksi 6 konsisten; K2 dua kalimat "while 1.x is still available" diganti skenario lowest-first (consumer lain `>= 2.0`, atau 1.x absen dari sumber versi), klaim forward flow dihapus; K3 V9 step 4 memakai `type_name` entity dependency; K4 lengan ketiga `check_references` (inline tanpa body) disebut; K5 import non-wildcard tanpa alias memberi bare name segmen terakhir, contoh disederhanakan; K6 blok 3-tier utama seksi 4 dipindah ke bawah Recommendation: Option A | C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md (815 baris, dari 778); C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence.md (file ini, + seksi siklus 4) | Self-check ulang di bawah; git status: file Arc 1 sedang di-commit controller (tidak disentuh), file arc ini tetap 2 |
+| N/A (commit dilarang oleh brief) | Satu target exception: mekanisme resolusi lintas module di seksi 4 dan 6 kini konsisten dengan validator dan aturan seleksi versi. K1 deferral mencakup V13 + compose-target untuk nama tipe milik module lain (step 2), dieksekusi ulang terhadap union schema (step 5), open question owner baru, contoh seksi 6 konsisten; K2 dua kalimat "while 1.x is still available" diganti skenario lowest-first (consumer lain `>= 2.0`, atau 1.x absen dari sumber versi), klaim forward flow dihapus; K3 V9 step 4 memakai `type_name` entity dependency; K4 lengan ketiga `check_references` (inline tanpa body) disebut; K5 import non-wildcard tanpa alias memberi bare name segmen terakhir, contoh disederhanakan; K6 blok 3-tier utama seksi 4 dipindah ke bawah Recommendation: Option A | docs/crates-phase2-design.md (815 baris, dari 778); docs/plans/crates-phase2/report-cadence.md (file ini, + seksi siklus 4) | Self-check ulang di bawah; git status: file Arc 1 sedang di-commit controller (tidak disentuh), file arc ini tetap 2 |
 
 Branch/worktree: feature/rename-v3
 

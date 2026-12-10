@@ -86,12 +86,12 @@ arc.
   while the manifest's concrete shape is decision 1, decided 2026-12-07;
   the ID namespace is a public API contract; rename = major bump;
   non-canonical modules cannot become dependencies
-  (vault `F:\voidlight-codex\labs\projects\vdl\memory\crates-modules-phase2.md`).
+  (vault `voidlight-codex/labs/projects/vdl/memory/crates-modules-phase2.md`).
 - Module standard: a module is a top-level directory owning its entities, its
   passages, and at least one build target; passages co-locate with their
   artifact; moving a folder does not move IDs
-  (vault `F:\voidlight-codex\labs\projects\vdl\memory\module-standard.md`,
-  master-codex `F:\voidlight-master-codex\.agents\skills\voidlight-vdl\SKILL.md`,
+  (vault `voidlight-codex/labs/projects/vdl/memory/module-standard.md`,
+  master-codex `voidlight-master-codex/.agents/skills/voidlight-vdl/SKILL.md`,
   read 2026-12-06; SKILL.md carries this standard as narrative, and some of
   its internal path references are stale against the current on-disk layout,
   so every later citation of it inherits this caveat;
@@ -139,7 +139,7 @@ changed since; used as read):
 | `human-os/` | `soul.human-os` (`human-os/kernel/kernel.vdl`) | `soul.human-os.kernel` |
 | `dalil/` | `soul.revelation.quran.2` (`dalil/quran/2/102.vdl`) | `soul.revelation.quran.2.102` |
 
-Additional observations: `F:\voidlight-master-codex\vdl.toml` is one central
+Additional observations: `voidlight-master-codex/vdl.toml` is one central
 manifest at the repo root (`out_dir = "vdl/dist"`) with 45 `[[build.markdown]]`
 targets covering `human-os`, `divine-alignment`, `axiom` (`soul.axiom-zero`),
 and two further module directories, `riya-checker/` and `universal-inversion/`,
@@ -656,7 +656,7 @@ as dalil and the two types-only modules show); Option C is rejected by the
 crate-like direction (registry modules must be able to be dependencies).
 One input stays quoted, not assumed: the module standard's update records
 dalil as a registry-type module without composition, "pola beda memang by
-design" (`F:\voidlight-codex\labs\projects\vdl\memory\module-standard.md`,
+design" (`voidlight-codex/labs/projects/vdl/memory/module-standard.md`,
 update 2026-11-29), and under the decided rule dalil, `vocabulary`, and
 `framework-contract` simply carry no targets, with the compiler warning on
 target-less modules.
@@ -775,10 +775,10 @@ This example was rendered with the real compiler (validated and compiled on
 Type correctness of the example, checked against the content read this arc:
 `based_on` points at an axiom-typed entity, and `axiom-zero.vdl` declares
 `axiom axiom-zero` under `package soul` (full ID `soul.axiom-zero`,
-`F:\voidlight-master-codex\axiom\axiom-zero\axiom-zero.vdl`); its leaves such
+`voidlight-master-codex/axiom/axiom-zero/axiom-zero.vdl`); its leaves such
 as `dua-kelas-wujud` declare `artifact` (full ID
 `soul.axiom-zero.dua-kelas-wujud`,
-`F:\voidlight-master-codex\axiom\axiom-zero\dua-kelas-wujud.vdl`) and would
+`voidlight-master-codex/axiom/axiom-zero/dua-kelas-wujud.vdl`) and would
 not satisfy an axiom-typed field. The dalil coordinate is real:
 `dalil/quran/55/33.vdl` declares `revelation 33` under
 `package soul.revelation.quran.55` (surah Ar-Rahman). The two imports differ

@@ -1,8 +1,8 @@
 Konteks: arc 2 amandemen (crates fase 2 design, arah baru disetujui owner),
-repo C:\Users\khayren\voidlight\vld-compiler, plan
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\plan.md.
+repo compiler, plan
+docs/plans/crates-phase2/plan.md.
 Brief ini dikirim ke Cadence (instans fresh); path file:
-C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\brief-cadence-amend1.md.
+docs/plans/crates-phase2/brief-cadence-amend1.md.
 Siklus awal: 1/3. Brief ini mengganti brief-cadence-crates-phase2.md untuk
 pekerjaan berikutnya; isi brief laman tetap jadi riwayat, bukan kontrak aktif.
 
@@ -45,43 +45,42 @@ jangan tulis sebagai diputuskan): manifest per module, mapping namespace,
 tabel bump semver, split build target, consumer dalam workspace untuk v1,
 warning dependency tidak dipakai, lockfile, definisi canonical.
 
-Forbidden actions: mengubah kode, test, config, atau dokumen lain di repo
-compiler; commit, push, atau operasi git yang mengubah state; menulis apa pun
+Forbidden actions: mengubah kode, test, config, atau dokumen lain di repo compiler; commit, push, atau operasi git yang mengubah state; menulis apa pun
 di repo lain; membaca .env; spawn agent; menyatakan keputusan proposal sebagai
 final.
 
 Baca dulu:
-1. C:\Users\khayren\voidlight\vld-compiler\AGENTS.md
-2. C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\plan.md
-3. C:\Users\khayren\voidlight\vld-compiler\docs\crates-phase2-design.md
+1. AGENTS.md
+2. docs/plans/crates-phase2/plan.md
+3. docs/crates-phase2-design.md
    (keadaan saat ini, 815 baris, hasil empat siklus sebelumnya)
-4. C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\echo-review-1.md
+4. docs/plans/crates-phase2/echo-review-1.md
    (empat seksi review; lihat terutama Re-review 3 soal check_body_includes)
-5. C:\Users\khayren\voidlight\vld-compiler\src\validator\schema.rs
+5. src/validator/schema.rs
    (collect_schema_errors dan semua yang dipanggilnya)
-6. C:\Users\khayren\voidlight\vld-compiler\src\project\loader.rs
-7. C:\Users\khayren\voidlight\vld-compiler\src\parser\schema.rs
+6. src/project/loader.rs
+7. src/parser/schema.rs
    (parse_schema_document vs parse_schema_fragment)
-8. C:\Users\khayren\voidlight\vld-compiler\tests\schema_test.rs
+8. tests/schema_test.rs
 
 Izin akses baca (baca saja):
-- Seluruh file .vdl dan vdl.toml di F:\voidlight-master-codex, untuk inventaris.
+- Seluruh file .vdl dan vdl.toml di voidlight-master-codex, untuk inventaris.
   Sesi lain mungkin sedang menyunting konten di repo itu; pakai isi saat
   dibaca, jangan menulis apa pun. abaikan vdl/dist.
-- F:\voidlight-master-codex\.agents\skills\voidlight-vdl\SKILL.md
+- voidlight-master-codex/.agents/skills/voidlight-vdl/SKILL.md
 - Dua file vault yang sama seperti sebelumnya:
-  F:\voidlight-codex\labs\projects\vdl\memory\crates-modules-phase2.md dan
+  voidlight-codex/labs/projects/vdl/memory/crates-modules-phase2.md dan
   module-standard.md. Domain lain tidak diizinkan.
 
 Koordinasi: branch feature/rename-v3 di atas commit 726a87b. Working tree
 hanya berisi dua artefak arc ini yang belum ter-commit. Tidak ada writer lain.
-Worktree: C:\Users\khayren\voidlight\vld-compiler, kerja serial.
+Worktree: repo compiler, kerja serial.
 
 Reuse targets: tidak ada kode. Fakta compiler hanya dari file yang lo buka.
 
 Deliverables dan acceptance:
 1. Inventaris schema: file baru
-   C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\schema-inventory.md.
+   docs/plans/crates-phase2/schema-inventory.md.
    Isi wajib: daftar semua type di schema.vdl root; untuk tiap type, module
    mana yang memakainya (lewat instance type dan lewat ref target), dengan
    angka file dan contoh path; mana yang dipakai lintas module, mana yang
@@ -100,7 +99,7 @@ Deliverables dan acceptance:
    diperbetul (Arc 1 ada di commit 726a87b). L1 dan M14 dari Re-review 3
    tertutup karena jalur deferral-nya hilang.
 3. Report: tambah seksi amandemen di
-   C:\Users\khayren\voidlight\vld-compiler\docs\plans\crates-phase2\report-cadence-amend1.md
+   docs/plans/crates-phase2/report-cadence-amend1.md
    (file baru): hal yang tidak pasti dari inventaris dan pertanyaan owner.
 
 Langkah kerja:
@@ -171,7 +170,7 @@ Yang berubah:
    revelation, artifact; axiom ke revelation, synthesis, analogy, audit_note,
    artifact; artifact ke revelation, synthesis, analogy, audit_note;
    revelation ke audit_note; synthesis dan analogy ke revelation; buka
-   F:\voidlight-master-codex\schema.vdl dan verifikasi sendiri) dan menyatakan
+   voidlight-master-codex/schema.vdl dan verifikasi sendiri) dan menyatakan
    bahwa V13 berjalan tanpa instance, sehingga kepemilikan type menciptakan
    tepi dependency keras. Tulis dua opsi valid yang tersedia untuk owner,
    masing-masing dengan trade-off dua arah:
@@ -569,7 +568,7 @@ dipisah jadi skenario kedua yang singkat dan valid terhadap schema nyata:
 satu entity bertipe `artifact` di module consumer (menambah deklarasi type
 tersebut tidak perlu; pakai type milik `vocabulary`), dengan field `cites`
 menunjuk koordinat dalil yang juga merupakan target Markdown terdaftar,
-dan satu lagi yang tidak. Buka `F:\voidlight-master-codex\schema.vdl` dan
+dan satu lagi yang tidak. Buka `voidlight-master-codex/schema.vdl` dan
 verifikasi sendiri field wajib type `artifact` sebelum menulis entity itu.
 
 Yang berubah:
@@ -612,7 +611,7 @@ Syarat bukti (wajib, bukan opsional):
 1. Bangun satu project VDL sementara DI LUAR repo compiler dan DI LUAR
    master-codex, di direktori temp OS (mis. `$TEMP/vdl-consumer-example`).
    Isi: `schema.vdl` salinan persis dari
-   `F:\voidlight-master-codex\schema.vdl`; sumber minimum yang dibutuhkan
+   `voidlight-master-codex/schema.vdl`; sumber minimum yang dibutuhkan
    contoh (entity axiom `axiom-zero`, dua koordinat dalil yang dipakai);
    file contoh consumer; `vdl.toml` dengan target Markdown. Sumber boleh
    dipangkas (body boleh pendek) selama `vdl validate` hijau. Jangan
@@ -734,7 +733,7 @@ Yang berubah:
 1. M1: koreksi kalimat yang menyatakan `riya-checker` tidak mereferensikan
    entity axiom (Echo menunjuk schema-inventory.md sekitar :257-263 dan
    design.md sekitar :973-983; cari sendiri semua kemunculannya). Fakta:
-   `F:\voidlight-master-codex\riya-checker\riya-checker.vdl` baris 7
+   `voidlight-master-codex/riya-checker/riya-checker.vdl` baris 7
    memuat `based_on [axiom-zero]`, jadi riya-checker mereferensikan entity
    axiom dan punya tepi langsung ke module axiom. Yang benar: riya-checker
    tidak memakai entity dalil (nol referensi `revelation`), tetapi tetap
